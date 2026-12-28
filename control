@@ -1,0 +1,9 @@
+Package: com.tuggle.tweak
+Name: Tuggle
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: A pull chain for your Lock Screen. Tug it to flip a switch.
+Maintainer: Tuggle
+Author: Tuggle
+Section: Tweaks
+Depends: firmware (>= 15.0), mobilesubstrate, preferenceloader

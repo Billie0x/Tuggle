@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>title</key>
+	<string>Tuggle</string>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>A pull chain hangs from the top of your Lock Screen. Tug the bead and let go.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>key</key>
+			<string>enabled</string>
+			<key>label</key>
+			<string>Enabled</string>
+			<key>default</key>
+			<true/>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Pulls</string>
+			<key>footerText</key>
+			<string>Short: let go after the first click. Long: keep pulling until the second click. With a double pull set, a short pull waits a moment before it acts. Move back up to cancel.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkListCell</string>
+			<key>key</key>
+			<string>shortAction</string>
+			<key>label</key>
+			<string>Short Pull</string>
+			<key>default</key>
+			<string>flashlight</string>
+			<key>validValues</key>
+			<array>
+				<string>none</string>
+				<string>flashlight</string>
+				<string>dnd</string>
+				<string>dark</string>
+				<string>lowpower</string>
+				<string>rotation</string>
+				<string>silent</string>
+				<string>wifi</string>
+				<string>bluetooth</string>
+				<string>airplane</string>
+				<string>nightshift</string>
+				<string>playpause</string>
+				<string>next</string>
+				<string>previous</string>
+				<string>screenshot</string>
+				<string>lock</string>
+				<string>respring</string>
+			</array>
+			<key>validTitles</key>
+			<array>
+				<string>None</string>
+				<string>Flashlight</string>
+				<string>Do Not Disturb</string>
+				<string>Dark Mode</string>
+				<string>Low Power Mode</string>
+				<string>Rotation Lock</string>
+				<string>Silent Mode</string>
+				<string>Wi-Fi</string>
+				<string>Bluetooth</string>
+				<string>Airplane Mode</string>
+				<string>Night Shift</string>
+				<string>Play/Pause</string>
+				<string>Next Track</string>
+				<string>Previous Track</string>
+				<string>Screenshot</string>
+				<string>Lock</string>
+				<string>Respring</string>
+			</array>
+			<key>detail</key>
+			<string>PSListItemsController</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkListCell</string>
+			<key>key</key>
+			<string>longAction</string>
+			<key>label</key>
+			<string>Long Pull</string>
+			<key>default</key>
+			<string>dnd</string>
+			<key>validValues</key>
+			<array>
+				<string>none</string>
+				<string>flashlight</string>
+				<string>dnd</string>
+				<string>dark</string>
+				<string>lowpower</string>
+				<string>rotation</string>
+				<string>silent</string>
+				<string>wifi</string>
+				<string>bluetooth</string>
+				<string>airplane</string>
+				<string>nightshift</string>
+				<string>playpause</string>
+				<string>next</string>
+				<string>previous</string>
+				<string>screenshot</string>
+				<string>lock</string>
+				<string>respring</string>
+			</array>
+			<key>validTitles</key>
+			<array>
+				<string>None</string>
+				<string>Flashlight</string>
+				<string>Do Not Disturb</string>
+				<string>Dark Mode</string>
+				<string>Low Power Mode</string>
+				<string>Rotation Lock</string>
+				<string>Silent Mode</string>
+				<string>Wi-Fi</string>
+				<string>Bluetooth</string>
+				<string>Airplane Mode</string>
+				<string>Night Shift</string>
+				<string>Play/Pause</string>
+				<string>Next Track</string>
+				<string>Previous Track</string>
+				<string>Screenshot</string>
+				<string>Lock</string>
+				<string>Respring</string>
+			</array>
+			<key>detail</key>
+			<string>PSListItemsController</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkListCell</string>
+			<key>key</key>
+			<string>doubleAction</string>
+			<key>label</key>
+			<string>Double Pull</string>
+			<key>default</key>
+			<string>none</string>
+			<key>validValues</key>
+			<array>
+				<string>none</string>
+				<string>flashlight</string>
+				<string>dnd</string>
+				<string>dark</string>
+				<string>lowpower</string>
+				<string>rotation</string>
+				<string>silent</string>
+				<string>wifi</string>
+				<string>bluetooth</string>
+				<string>airplane</string>
+				<string>nightshift</string>
+				<string>playpause</string>
+				<string>next</string>
+				<string>previous</string>
+				<string>screenshot</string>
+				<string>lock</string>
+				<string>respring</string>
+			</array>
+			<key>validTitles</key>
+			<array>
+				<string>None</string>
+				<string>Flashlight</string>
+				<string>Do Not Disturb</string>
+				<string>Dark Mode</string>
+				<string>Low Power Mode</string>
+				<string>Rotation Lock</string>
+				<string>Silent Mode</string>
+				<string>Wi-Fi</string>
+				<string>Bluetooth</string>
+				<string>Airplane Mode</string>
+				<string>Night Shift</string>
+				<string>Play/Pause</string>
+				<string>Next Track</string>
+				<string>Previous Track</string>
+				<string>Screenshot</string>
+				<string>Lock</string>
+				<string>Respring</string>
+			</array>
+			<key>detail</key>
+			<string>PSListItemsController</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Side</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSegmentCell</string>
+			<key>key</key>
+			<string>side</string>
+			<key>label</key>
+			<string>Side</string>
+			<key>default</key>
+			<string>right</string>
+			<key>validValues</key>
+			<array>
+				<string>left</string>
+				<string>right</string>
+			</array>
+			<key>validTitles</key>
+			<array>
+				<string>Left</string>
+				<string>Right</string>
+			</array>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Style</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSegmentCell</string>
+			<key>key</key>
+			<string>style</string>
+			<key>label</key>
+			<string>Style</string>
+			<key>default</key>
+			<string>chain</string>
+			<key>validValues</key>
+			<array>
+				<string>chain</string>
+				<string>cord</string>
+			</array>
+			<key>validTitles</key>
+			<array>
+				<string>Ball Chain</string>
+				<string>Cord</string>
+			</array>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkListCell</string>
+			<key>key</key>
+			<string>color</string>
+			<key>label</key>
+			<string>Bead</string>
+			<key>default</key>
+			<string>brass</string>
+			<key>validValues</key>
+			<array>
+				<string>brass</string>
+				<string>pearl</string>
+				<string>coral</string>
+				<string>mint</string>
+				<string>midnight</string>
+			</array>
+			<key>validTitles</key>
+			<array>
+				<string>Brass</string>
+				<string>Pearl</string>
+				<string>Coral</string>
+				<string>Mint</string>
+				<string>Midnight</string>
+			</array>
+			<key>detail</key>
+			<string>PSListItemsController</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Length</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSliderCell</string>
+			<key>key</key>
+			<string>length</string>
+			<key>default</key>
+			<integer>150</integer>
+			<key>min</key>
+			<integer>80</integer>
+			<key>max</key>
+			<integer>320</integer>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Feel</string>
+			<key>footerText</key>
+			<string>The bead glows while the short pull's switch is on.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>key</key>
+			<string>glow</string>
+			<key>label</key>
+			<string>Glowing Bead</string>
+			<key>default</key>
+			<true/>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>key</key>
+			<string>label</string>
+			<key>label</key>
+			<string>Show Label</string>
+			<key>default</key>
+			<true/>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>key</key>
+			<string>haptics</string>
+			<key>label</key>
+			<string>Haptics</string>
+			<key>default</key>
+			<true/>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>key</key>
+			<string>sway</string>
+			<key>label</key>
+			<string>Sway on Wake</string>
+			<key>default</key>
+			<true/>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>Also shows the chain when you pull down Notification Center on an unlocked phone.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>key</key>
+			<string>showInNC</string>
+			<key>label</key>
+			<string>Show in Notification Center</string>
+			<key>default</key>
+			<false/>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Reset Settings</string>
+			<key>action</key>
+			<string>resetSettings</string>
+		</dict>
+	</array>
+</dict>
+</plist>
