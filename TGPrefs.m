@@ -26,8 +26,9 @@ static NSString *text(NSString *key, NSString *fallback) {
     p.sway = flag(@"sway", YES);
     p.onLeft = [text(@"side", @"right") isEqual:@"left"];
     p.chain = ![text(@"style", @"chain") isEqual:@"cord"];
+    p.design = text(@"design", @"bulb");
     p.color = text(@"color", @"brass");
-    p.length = MIN(MAX([readPref(@"length", NSNumber.class, @150) doubleValue], 80), 320);
+    p.length = MIN(MAX([readPref(@"length", NSNumber.class, @120) doubleValue], 80), 320);
     p.shortAction = text(@"shortAction", @"flashlight");
     p.longAction = text(@"longAction", @"dnd");
     p.doubleAction = text(@"doubleAction", @"none");

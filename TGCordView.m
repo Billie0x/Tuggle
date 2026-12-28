@@ -1,15 +1,11 @@
 #import "TGCordView.h"
 #import "TGActions.h"
+#import "TGPendant.h"
 #import "TGRope.h"
 
-static const CGFloat kBead = 22;       // bead diameter
-static const CGFloat kTouch = 34;      // how far from the bead's centre a touch still counts
+static const CGFloat kTouch = 14;      // how far outside the lamp a touch still counts
 static const CGFloat kInset = 40;      // distance from the side of the screen
 static const NSTimeInterval kDoubleWindow = 0.4;
-
-static UIColor *rgb(uint32_t hex) {
-    return [UIColor colorWithRed:(hex >> 16 & 255) / 255.0 green:(hex >> 8 & 255) / 255.0 blue:(hex & 255) / 255.0 alpha:1];
-}
 
 @interface TGCordView () <UIGestureRecognizerDelegate>
 @end
@@ -19,12 +15,14 @@ static UIColor *rgb(uint32_t hex) {
     TGPrefs *_prefs;
     CADisplayLink *_link;
     CAShapeLayer *_cordEdge, *_cord;
-    CALayer *_glow;
-    CAGradientLayer *_bead;
+    CALayer *_pendant, *_picture, *_glow;
+    UIImage *_off, *_on;
+    TGPendantInfo _info;
+    CGFloat _tilt;            // of the lamp, in radians
     UILabel *_label;
     UIVisualEffectView *_labelBox;
     UIImpactFeedbackGenerator *_haptic;
-    CGPoint _grab;            // finger position relative to the bead
+    CGPoint _grab;            // finger position relative to the end of the cord
     BOOL _secondPull;
     dispatch_block_t _pendingShort;
     NSUInteger _labelToken;
@@ -44,26 +42,18 @@ static UIColor *rgb(uint32_t hex) {
         [self.layer addSublayer:l];
     }
 
-    CGRect beadRect = CGRectMake(0, 0, kBead, kBead);
-    _glow = [CALayer layer];
-    _glow.bounds = beadRect;
-    _glow.shadowPath = [UIBezierPath bezierPathWithOvalInRect:CGRectInset(beadRect, -3, -3)].CGPath;
-    _glow.shadowOffset = CGSizeZero;
-    _glow.shadowRadius = 14;
-    [self.layer addSublayer:_glow];
-
-    _bead = [CAGradientLayer layer];
-    _bead.type = kCAGradientLayerRadial;
-    _bead.bounds = beadRect;
-    _bead.cornerRadius = kBead / 2;
-    _bead.startPoint = CGPointMake(0.35, 0.3);
-    _bead.endPoint = CGPointMake(1.05, 1.0);
-    _bead.locations = @[@0, @0.35, @1];
-    _bead.shadowPath = [UIBezierPath bezierPathWithOvalInRect:beadRect].CGPath;
-    _bead.shadowOpacity = 0.35;
-    _bead.shadowRadius = 3;
-    _bead.shadowOffset = CGSizeMake(0, 2);
-    [self.layer addSublayer:_bead];
+    // The lamp swings around the point where it meets the cord.
+    _pendant = [CALayer layer];
+    _pendant.bounds = (CGRect){CGPointZero, TGPendantSize};
+    _pendant.anchorPoint = CGPointMake(0.5, 0);
+    _glow = TGGlowLayer(220);
+    _glow.opacity = 0;
+    [_pendant addSublayer:_glow];
+    _picture = [CALayer layer];
+    _picture.frame = _pendant.bounds;
+    _picture.contentsScale = 3;
+    [_pendant addSublayer:_picture];
+    [self.layer addSublayer:_pendant];
 
     _labelBox = [[UIVisualEffectView alloc] initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterialDark]];
     _labelBox.clipsToBounds = YES;
@@ -85,7 +75,7 @@ static UIColor *rgb(uint32_t hex) {
     [self addGestureRecognizer:pull];
 
     self.isAccessibilityElement = YES;
-    self.accessibilityLabel = @"Tuggle cord";
+    self.accessibilityLabel = @"Tuggle lamp";
     self.accessibilityHint = @"Double tap for a short pull";
     self.accessibilityTraits = UIAccessibilityTraitButton;
     return self;
@@ -97,35 +87,33 @@ static UIColor *rgb(uint32_t hex) {
     _prefs = prefs;
     [self cancelPendingShort];
 
-    NSDictionary<NSString *, NSArray *> *palettes = @{ // highlight, middle, edge
-        @"brass": @[rgb(0xFFF1C2), rgb(0xE0AE4A), rgb(0x8A5A14)],
-        @"pearl": @[rgb(0xFFFFFF), rgb(0xE9E6E1), rgb(0xA7A29B)],
-        @"coral": @[rgb(0xFFD6CC), rgb(0xFF6F59), rgb(0xA32B1C)],
-        @"mint": @[rgb(0xE0FFF3), rgb(0x55D6A6), rgb(0x167A58)],
-        @"midnight": @[rgb(0x9AA7C7), rgb(0x3A4566), rgb(0x10162A)],
-    };
-    NSArray<UIColor *> *c = palettes[prefs.color] ?: palettes[@"brass"];
-    _bead.colors = @[(id)c[0].CGColor, (id)c[1].CGColor, (id)c[2].CGColor];
+    _info = TGPendantInfoFor(prefs.design);
+    _off = TGPendantImage(prefs.design, prefs.color, NO);
+    _on = TGPendantImage(prefs.design, prefs.color, YES);
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    _glow.position = CGPointMake(TGPendantSize.width / 2, _info.lightY);
+    [CATransaction commit];
+    [self setLit:NO];
 
+    UIColor *paint = TGPaint(prefs.color);
     if (prefs.chain) {
         // Zero-length dashes with round ends draw as a row of little balls.
         _cordEdge.lineWidth = 1.2;
-        _cordEdge.strokeColor = c[2].CGColor;
+        _cordEdge.strokeColor = [paint colorWithAlphaComponent:0.6].CGColor;
         _cord.lineWidth = 4.4;
         _cord.lineDashPattern = @[@0.01, @6];
-        _cord.strokeColor = c[1].CGColor;
+        _cord.strokeColor = paint.CGColor;
     } else {
         _cordEdge.lineWidth = 3.6;
         _cordEdge.strokeColor = [UIColor colorWithWhite:0 alpha:0.28].CGColor;
         _cord.lineWidth = 2.2;
         _cord.lineDashPattern = nil;
-        _cord.strokeColor = rgb(0xF3EEE4).CGColor;
+        _cord.strokeColor = [UIColor colorWithWhite:0.95 alpha:1].CGColor;
     }
-    _glow.shadowColor = [prefs.color isEqual:@"midnight"] ? rgb(0x8FB0FF).CGColor : c[0].CGColor;
 
     [self hang];
-    [self refreshGlow];
-}
+    [self refreshGlow];}
 
 - (void)hang {
     CGFloat w = self.bounds.size.width, h = self.bounds.size.height;
@@ -134,6 +122,7 @@ static UIColor *rgb(uint32_t hex) {
     CGFloat length = MIN(_prefs.length, h * 0.45); // stay reachable in landscape
     [self pause];
     TGRopeInit(&_rope, x, -4, length);
+    _tilt = 0;
     [self draw];
 }
 
@@ -145,7 +134,7 @@ static UIColor *rgb(uint32_t hex) {
 
 #pragma mark - Drawing
 
-- (CGPoint)beadCenter {
+- (CGPoint)tip {
     TGNode n = _rope.nodes[TG_ROPE_NODES - 1];
     return CGPointMake(n.x, n.y);
 }
@@ -158,14 +147,14 @@ static UIColor *rgb(uint32_t hex) {
         CGPoint mid = CGPointMake((n[i].x + n[i + 1].x) / 2, (n[i].y + n[i + 1].y) / 2);
         [path addQuadCurveToPoint:mid controlPoint:CGPointMake(n[i].x, n[i].y)];
     }
-    [path addLineToPoint:self.beadCenter];
+    [path addLineToPoint:self.tip];
 
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
     _cordEdge.path = path.CGPath;
     _cord.path = path.CGPath;
-    _bead.position = self.beadCenter;
-    _glow.position = self.beadCenter;
+    _pendant.position = self.tip;
+    _pendant.affineTransform = CGAffineTransformMakeRotation(_tilt);
     [CATransaction commit];
 }
 
@@ -182,9 +171,14 @@ static UIColor *rgb(uint32_t hex) {
 }
 
 - (void)tick:(CADisplayLink *)link {
-    BOOL moving = TGRopeStep(&_rope, link.targetTimestamp - link.timestamp);
+    CFTimeInterval dt = MIN(link.targetTimestamp - link.timestamp, 0.05);
+    BOOL moving = TGRopeStep(&_rope, dt);
+    // Follow the end of the cord, smoothly, and never flip over when it goes slack.
+    TGNode a = _rope.nodes[TG_ROPE_NODES - 4], b = _rope.nodes[TG_ROPE_NODES - 1];
+    CGFloat want = MIN(MAX(atan2(a.x - b.x, MAX(b.y - a.y, 1)), -0.9), 0.9);
+    _tilt += (want - _tilt) * (1 - exp(-dt * 14));
     [self draw];
-    if (!moving) [self pause];
+    if (!moving && fabs(_tilt - want) < 0.002) [self pause];
 }
 
 - (void)didMoveToWindow {
@@ -198,24 +192,29 @@ static UIColor *rgb(uint32_t hex) {
     [self start];
 }
 
+- (void)setLit:(BOOL)lit {
+    _picture.contents = (id)(lit ? _on : _off).CGImage; // fades by itself
+    _glow.opacity = lit ? 1 : 0;
+}
+
 - (void)refreshGlow {
     if (!_prefs.glow) {
-        _glow.shadowOpacity = 0;
+        [self setLit:NO];
         return;
     }
     NSString *action = _prefs.shortAction;
     __weak TGCordView *weakSelf = self;
     TGQueryState(action, ^(TGState state) {
         TGCordView *me = weakSelf;
-        if (me && [me->_prefs.shortAction isEqual:action]) me->_glow.shadowOpacity = me->_prefs.glow && state == TGStateOn ? 1 : 0;
+        if (me && [me->_prefs.shortAction isEqual:action]) [me setLit:me->_prefs.glow && state == TGStateOn];
     });
 }
 
 #pragma mark - Pulling
 
 - (BOOL)pointInside:(CGPoint)p withEvent:(UIEvent *)event {
-    CGPoint b = self.beadCenter;
-    return hypot(p.x - b.x, p.y - b.y) <= kTouch;
+    CGPoint local = [_pendant convertPoint:p fromLayer:self.layer];
+    return CGRectContainsPoint(CGRectMake(-kTouch, -kTouch, TGPendantSize.width + 2 * kTouch, _info.height + 2 * kTouch), local);
 }
 
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)g shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)other {
@@ -228,7 +227,7 @@ static UIColor *rgb(uint32_t hex) {
         case UIGestureRecognizerStateBegan: {
             _secondPull = _pendingShort != nil;
             [self cancelPendingShort];
-            CGPoint b = self.beadCenter;
+            CGPoint b = self.tip;
             _grab = CGPointMake(p.x - b.x, p.y - b.y);
             TGRopeBeginDrag(&_rope);
             [_haptic prepare];
@@ -305,8 +304,8 @@ static UIColor *rgb(uint32_t hex) {
     _label.text = text;
     [_label sizeToFit];
     CGSize s = CGSizeMake(ceil(_label.bounds.size.width) + 24, ceil(_label.bounds.size.height) + 12);
-    CGFloat y = _rope.anchorY + _rope.restLength - s.height / 2;
-    CGFloat x = _prefs.onLeft ? _rope.anchorX + 28 : _rope.anchorX - 28 - s.width;
+    CGFloat y = _rope.anchorY + _rope.restLength + _info.lightY - s.height / 2;
+    CGFloat x = _prefs.onLeft ? _rope.anchorX + 38 : _rope.anchorX - 38 - s.width;
     _labelBox.frame = CGRectMake(x, y, s.width, s.height);
     _labelBox.layer.cornerRadius = s.height / 2;
     _label.center = CGPointMake(s.width / 2, s.height / 2);
@@ -324,8 +323,8 @@ static UIColor *rgb(uint32_t hex) {
 #pragma mark - VoiceOver
 
 - (CGRect)accessibilityFrame {
-    CGPoint b = self.beadCenter;
-    return UIAccessibilityConvertFrameToScreenCoordinates(CGRectMake(b.x - kTouch, b.y - kTouch, kTouch * 2, kTouch * 2), self);
+    CGPoint t = self.tip;
+    return UIAccessibilityConvertFrameToScreenCoordinates(CGRectMake(t.x - TGPendantSize.width / 2, t.y, TGPendantSize.width, _info.height), self);
 }
 
 - (BOOL)accessibilityActivate {

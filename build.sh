@@ -8,6 +8,7 @@ export THEOS="${THEOS:-$HOME/pullcord-roothide-theos}"
 # Built on the Linux side: file permissions on Windows drives break packaging.
 WORK="$HOME/.cache/tuggle-build"
 
+VERSION="$(sed -n 's/^Version: //p' "$SRC/control")"
 mkdir -p "$SRC/packages" "$WORK"
 python3 "$SRC/tools/make_resources.py"
 
@@ -42,6 +43,6 @@ for s in rootless roothide; do
     # Linux can't build the part that A12 and newer iPhones use, so say so in the name.
     suffix=""
     python3 "$SRC/tools/check_abi.py" "$WORK/x_$s" || suffix="_A11-and-older-only"
-    cp "$WORK/$s"/packages/*.deb "$SRC/packages/Tuggle_1.0.0_$s$suffix.deb"
+    cp "$WORK/$s"/packages/*.deb "$SRC/packages/Tuggle_${VERSION}_$s$suffix.deb"
 done
 ls -l "$SRC/packages"

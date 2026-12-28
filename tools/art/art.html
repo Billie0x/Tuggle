@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- All of Tuggle's artwork. render.ps1 turns it into the PNGs the tweak ships.
+     Every design is 60 x 90 pt and hangs from its top centre. It has three layers:
+     mask  = the part painted in the user's colour
+     shade = light, shadow and fixed-colour parts on top of it
+     lit   = added while the light is on -->
+<meta charset="utf-8">
+<style>html,body{margin:0;background:transparent;overflow:hidden}svg{display:block}</style>
+<body></body>
+<script>
+const DEFS = `<defs>
+<radialGradient id="ball" cx=".34" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".3" stop-color="#fff" stop-opacity=".12"/><stop offset=".62" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>
+<linearGradient id="tube"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".28" stop-color="#fff" stop-opacity=".5"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+<linearGradient id="gold"><stop offset="0" stop-color="#8a5a14"/><stop offset=".3" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#dda33c"/><stop offset="1" stop-color="#7a4c0c"/></linearGradient>
+<linearGradient id="dark"><stop offset="0" stop-color="#17131a"/><stop offset=".3" stop-color="#5c5263"/><stop offset="1" stop-color="#120e14"/></linearGradient>
+<radialGradient id="glass" cx=".35" cy=".4" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#dfe8f2" stop-opacity=".2"/><stop offset="1" stop-color="#8fa2b8" stop-opacity=".5"/></radialGradient>
+<radialGradient id="warm" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#fffbe8"/><stop offset=".4" stop-color="#ffe08a" stop-opacity=".95"/><stop offset="1" stop-color="#ff9d2e" stop-opacity=".55"/></radialGradient>
+<radialGradient id="inner" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#fff6cf" stop-opacity=".95"/><stop offset=".55" stop-color="#ffd36b" stop-opacity=".45"/><stop offset="1" stop-color="#ffb347" stop-opacity=".08"/></radialGradient>
+<linearGradient id="beam" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".75"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></linearGradient>
+<linearGradient id="fade" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+</defs>`;
+const GLASS = 'M22 19C22 29 10 35 10 51A20 20 0 0 0 50 51C50 35 38 29 38 19Z';
+const PAPER = 'M19 9H41C51 15 54 25 54 34S51 53 41 59H19C9 53 6 43 6 34S9 15 19 9Z';
+const SKIRT = 'M22 25C20 40 18 60 16 82Q23 86 30 84Q37 86 44 82C42 60 40 40 38 25Z';
+const SHADE = 'M21 13Q30 8 39 13C42 26 50 33 55 45Q30 53 5 45C10 33 18 26 21 13Z';
+const ribs = [15, 22, 30, 38, 46, 53].map(y => `<path d="M${7 + Math.abs(34 - y) * .25} ${y}Q30 ${y + 4} ${53 - Math.abs(34 - y) * .25} ${y}" stroke="#000" stroke-opacity=".28" fill="none"/>`).join('');
+const strands = [19.5, 23, 26.5, 30, 33.5, 37, 40.5].map((x, i) => `<path d="M${30 + (x - 30) * .7} 27Q${30 + (x - 30) * .9} 55 ${30 + (x - 30) * 1.12} 82" stroke="${i % 2 ? '#fff' : '#000'}" stroke-opacity="${i % 2 ? .3 : .35}" stroke-width="1.1" fill="none"/>`).join('');
+
+const ART = {
+  classic: {
+    mask: c => `<circle cx="30" cy="21" r="14" fill="${c}"/>`,
+    shade: `<circle cx="30" cy="21" r="14" fill="url(#ball)"/><rect x="26" y="0" width="8" height="8" rx="2" fill="url(#gold)"/><ellipse cx="25" cy="14" rx="4" ry="2.6" fill="#fff" opacity=".75" transform="rotate(-35 25 14)"/>`,
+    lit: `<circle cx="30" cy="21" r="14" fill="url(#inner)"/>` },
+  bulb: {
+    mask: c => `<rect x="21" y="3" width="18" height="17" rx="3" fill="${c}"/>`,
+    shade: `<path d="${GLASS}" fill="url(#glass)" stroke="#fff" stroke-opacity=".6"/><path d="M26 20L25 40M34 20L35 40" stroke="#6b6157" stroke-width="1.1"/><path d="M25 40Q23 52 26.5 52T28.5 42T31.5 42T33.5 52T35 40" stroke="#a8652a" stroke-width="1.4" fill="none"/><rect x="21" y="3" width="18" height="17" rx="3" fill="url(#tube)"/><path d="M21 8.500H39M21 12.500H39M21 16.500H39" stroke="#000" stroke-opacity=".4" stroke-width="1.3"/><rect x="26" y="0" width="8" height="4" rx="1.500" fill="url(#dark)"/><path d="M16 46Q17 39 21 35" stroke="#fff" stroke-width="2.600" stroke-linecap="round" fill="none" opacity=".8"/>`,
+    lit: `<path d="${GLASS}" fill="url(#warm)"/><path d="M25 40Q23 52 26.5 52T28.5 42T31.5 42T33.5 52T35 40" stroke="#fff" stroke-width="2.2" fill="none"/><path d="M16 46Q17 39 21 35" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/>` },
+  lantern: {
+    mask: c => `<path d="${PAPER}" fill="${c}"/>`,
+    shade: `<path d="${PAPER}" fill="url(#tube)" opacity=".75"/>${ribs}<rect x="18" y="4" width="24" height="6" rx="2" fill="url(#dark)"/><rect x="18" y="58" width="24" height="6" rx="2" fill="url(#dark)"/><path d="M18 9.500H42M18 58.500H42" stroke="#e0ae4a"/><path d="M27 0H33L35 5H25Z" fill="url(#gold)"/><path d="M30 64V69" stroke="#e0ae4a" stroke-width="1.500"/><path d="M27.500 69H32.500L34 86H26Z" fill="url(#gold)"/>`,
+    lit: `<path d="${PAPER}" fill="url(#inner)"/><path d="${PAPER}" fill="#ffb84d" opacity=".22"/>` },
+  tassel: {
+    mask: c => `<path d="${SKIRT}" fill="${c}"/><circle cx="30" cy="16" r="9" fill="${c}"/>`,
+    shade: `<path d="${SKIRT}" fill="url(#tube)" opacity=".55"/><path d="${SKIRT}" fill="url(#fade)"/>${strands}<circle cx="30" cy="16" r="9" fill="url(#ball)"/><path d="M23 12Q30 18 37 12M22 17Q30 23 38 17" stroke="#000" stroke-opacity=".3" fill="none"/><rect x="21.500" y="23" width="17" height="6" rx="2.500" fill="url(#gold)"/><rect x="26" y="1" width="8" height="7" rx="2.500" fill="url(#gold)"/>`,
+    lit: `<path d="${SKIRT}" fill="url(#beam)"/><circle cx="30" cy="16" r="9" fill="url(#inner)"/><rect x="21.5" y="23" width="17" height="6" rx="2.500" fill="#fff3c4" opacity=".75"/>` },
+  shade: {
+    mask: c => `<path d="${SHADE}" fill="${c}"/>`,
+    shade: `<circle cx="30" cy="50" r="9" fill="#e9e6e1"/><circle cx="30" cy="50" r="9" fill="url(#ball)" opacity=".7"/><path d="${SHADE}" fill="url(#tube)" opacity=".8"/><path d="M5 45Q30 53 55 45L54 42Q30 50 6 42Z" fill="url(#gold)"/><path d="M25 12C24 28 19 34 17 46M35 12C36 28 41 34 43 46" stroke="#000" stroke-opacity=".22" fill="none"/><rect x="24" y="4" width="12" height="8" rx="2.500" fill="url(#gold)"/><rect x="27" y="0" width="6" height="5" rx="1.500" fill="url(#dark)"/>`,
+    lit: `<path d="M8 47Q30 54 52 47L60 90H0Z" fill="url(#beam)"/><path d="${SHADE}" fill="url(#inner)" opacity=".7"/><circle cx="30" cy="51" r="9" fill="url(#warm)"/><circle cx="30" cy="52" r="5" fill="#fff"/>` },
+};
+const NAMES = Object.keys(ART);
+const COLORS = { brass: '#e0ae4a', pearl: '#e9e6e1', crimson: '#d92b2f', mint: '#55d6a6', midnight: '#3a4566' };
+const draw = (d, parts, color) => parts.map(p => p === 'mask' ? ART[d].mask(color) : ART[d][p]).join('');
+const svg = (w, h, body, scale = 1) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}">${DEFS}${body}</svg>`;
+
+// A toggle switch hanging from a pull chain: tug + toggle.
+const ICON = `<defs>
+<linearGradient id="bg" x2=".35" y2="1"><stop offset="0" stop-color="#ff4a33"/><stop offset=".5" stop-color="#b3131f"/><stop offset="1" stop-color="#2b0713"/></linearGradient>
+<radialGradient id="halo"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb13d" stop-opacity=".55"/><stop offset="1" stop-color="#ff6a2a" stop-opacity="0"/></radialGradient>
+<linearGradient id="pill"><stop offset="0" stop-color="#12060b"/><stop offset=".5" stop-color="#3a1420"/><stop offset="1" stop-color="#12060b"/></linearGradient>
+<radialGradient id="knob" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#ffe59a"/><stop offset="1" stop-color="#ff9a24"/></radialGradient></defs>
+<rect width="100" height="100" fill="url(#bg)"/>
+<circle cx="50" cy="66" r="50" fill="url(#halo)"/>
+${[2, 9.5, 17, 24.5].map(y => `<circle cx="50" cy="${y}" r="3.1" fill="#ffd98a"/><circle cx="49" cy="${y - 1}" r="1" fill="#fff"/>`).join('')}
+<rect x="44.5" y="27" width="11" height="6" rx="2" fill="url(#gold)"/>
+<rect x="31" y="31" width="38" height="59" rx="19" fill="url(#pill)" stroke="#ffd98a" stroke-width="2.200"/>
+<path d="M44 45L50 51L56 45" stroke="#ffd98a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".8"/>
+<circle cx="50" cy="71" r="14.500" fill="url(#knob)"/>`;
+
+const view = new URLSearchParams(location.search).get('view');
+if (view === 'sheet') {
+  document.body.innerHTML = svg(180, 450, NAMES.map((d, r) => ['mask', 'shade', 'lit'].map((p, c) => `<svg x="${c * 60}" y="${r * 90}" width="60" height="90">${draw(d, [p], '#fff')}</svg>`).join('')).join(''));
+} else if (view === 'icon') {
+  document.body.innerHTML = svg(100, 100, ICON, 10.24);
+} else {
+  const cols = Object.values(COLORS);
+  document.body.innerHTML = svg(700, 420, `<rect width="700" height="420" fill="#27304d"/>` + NAMES.map((d, i) => [0, 1].map(on => {
+    const x = 20 + i * 90, y = 20 + on * 190, glow = on ? `<circle cx="45" cy="60" r="70" fill="url(#inner)" opacity=".45"/>` : '';
+    const col = d === 'lantern' || d === 'tassel' ? COLORS.crimson : cols[[0, 0, 2, 2, 3][i]];
+    return `<svg x="${x}" y="${y}" width="90" height="190">${glow}<path d="M45 0V20" stroke="#e0ae4a" stroke-width="4" stroke-dasharray=".01 6" stroke-linecap="round"/><svg x="0" y="20" width="90" height="135" viewBox="0 0 60 90">${draw(d, on ? ['mask', 'shade', 'lit'] : ['mask', 'shade'], col)}</svg></svg>`;
+  }).join('')).join('') + `<svg x="490" y="30" width="180" height="180" viewBox="0 0 100 100"><clipPath id="r"><rect width="100" height="100" rx="22.500"/></clipPath><g clip-path="url(#r)">${ICON}</g></svg><svg x="490" y="250" width="58" height="58" viewBox="0 0 100 100"><g clip-path="url(#r)">${ICON}</g></svg><svg x="570" y="265" width="29" height="29" viewBox="0 0 100 100"><g clip-path="url(#r)">${ICON}</g></svg>`);
+}
+</script>

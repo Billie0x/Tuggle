@@ -7,6 +7,6 @@
 @interface TGPrefs : NSObject
 @property (nonatomic) BOOL enabled, showInNotificationCenter, onLeft, chain, haptics, label, glow, sway;
 @property (nonatomic) CGFloat length;
-@property (nonatomic, copy) NSString *shortAction, *longAction, *doubleAction, *color;
+@property (nonatomic, copy) NSString *shortAction, *longAction, *doubleAction, *design, *color;
 + (instancetype)current;
 @end

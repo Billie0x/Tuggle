@@ -9,8 +9,6 @@
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
-			<key>footerText</key>
-			<string>A pull chain hangs from the top of your Lock Screen. Tug the bead and let go.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -21,6 +19,36 @@
 			<string>Enabled</string>
 			<key>default</key>
 			<true/>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Design</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSStaticTextCell</string>
+			<key>cellClass</key>
+			<string>TGDesignCell</string>
+			<key>key</key>
+			<string>design</string>
+			<key>default</key>
+			<string>bulb</string>
+			<key>height</key>
+			<integer>142</integer>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSStaticTextCell</string>
+			<key>cellClass</key>
+			<string>TGColorCell</string>
+			<key>key</key>
+			<string>color</string>
+			<key>default</key>
+			<string>brass</string>
+			<key>height</key>
+			<integer>60</integer>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -190,7 +218,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>label</key>
-			<string>Side</string>
+			<string>Hangs From</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -214,12 +242,6 @@
 		</dict>
 		<dict>
 			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>label</key>
-			<string>Style</string>
-		</dict>
-		<dict>
-			<key>cell</key>
 			<string>PSSegmentCell</string>
 			<key>key</key>
 			<string>style</string>
@@ -240,34 +262,6 @@
 		</dict>
 		<dict>
 			<key>cell</key>
-			<string>PSLinkListCell</string>
-			<key>key</key>
-			<string>color</string>
-			<key>label</key>
-			<string>Bead</string>
-			<key>default</key>
-			<string>brass</string>
-			<key>validValues</key>
-			<array>
-				<string>brass</string>
-				<string>pearl</string>
-				<string>coral</string>
-				<string>mint</string>
-				<string>midnight</string>
-			</array>
-			<key>validTitles</key>
-			<array>
-				<string>Brass</string>
-				<string>Pearl</string>
-				<string>Coral</string>
-				<string>Mint</string>
-				<string>Midnight</string>
-			</array>
-			<key>detail</key>
-			<string>PSListItemsController</string>
-		</dict>
-		<dict>
-			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>label</key>
 			<string>Length</string>
@@ -278,7 +272,7 @@
 			<key>key</key>
 			<string>length</string>
 			<key>default</key>
-			<integer>150</integer>
+			<integer>120</integer>
 			<key>min</key>
 			<integer>80</integer>
 			<key>max</key>
@@ -290,7 +284,7 @@
 			<key>label</key>
 			<string>Feel</string>
 			<key>footerText</key>
-			<string>The bead glows while the short pull's switch is on.</string>
+			<string>The lamp lights up while the short pull's switch is on.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -298,7 +292,7 @@
 			<key>key</key>
 			<string>glow</string>
 			<key>label</key>
-			<string>Glowing Bead</string>
+			<string>Light Up</string>
 			<key>default</key>
 			<true/>
 		</dict>
@@ -336,7 +330,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Also shows the chain when you pull down Notification Center on an unlocked phone.</string>
+			<string>Also shows the lamp when you pull down Notification Center on an unlocked phone.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -344,7 +338,7 @@
 			<key>key</key>
 			<string>showInNC</string>
 			<key>label</key>
-			<string>Show in Notification Center</string>
+			<string>Notification Center</string>
 			<key>default</key>
 			<false/>
 		</dict>
