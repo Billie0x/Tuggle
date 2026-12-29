@@ -6,7 +6,6 @@
   <a href="https://github.com/Billie0x/Tuggle/releases"><img src="https://img.shields.io/github/v/release/Billie0x/Tuggle?include_prereleases&label=download&color=d92b2f" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/iOS-15%20to%2026-e0ae4a" alt="Made for iOS 15 to 26">
   <img src="https://img.shields.io/badge/jailbreak-rootless%20%7C%20roothide-3a4566" alt="Rootless and roothide">
-  <a href="https://github.com/Billie0x/Tuggle/actions/workflows/build.yml"><img src="https://github.com/Billie0x/Tuggle/actions/workflows/build.yml/badge.svg?branch=main" alt="Build status"></a>
 </p>
 
 <p align="center">

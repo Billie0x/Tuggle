@@ -1,10 +1,10 @@
 # Builds the real packages on a Mac. Only a Mac can build for A12 and newer iPhones.
-# Pushing a tag such as v1.3.0 also publishes them as a release.
+# Runs when a version tag such as v1.3.0 is pushed, and publishes the packages as a release.
+# To build without releasing, use "Run workflow" on the Actions page.
 name: Build
 
 on:
   push:
-    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 
