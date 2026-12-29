@@ -25,33 +25,6 @@ void TGChoose(NSString *key, NSString *value) {
     TGSettingsChanged();
 }
 
-static UIStackView *stack(NSArray<UIView *> *views, UILayoutConstraintAxis axis, CGFloat spacing) {
-    UIStackView *s = [[UIStackView alloc] initWithArrangedSubviews:views];
-    s.axis = axis;
-    s.distribution = UIStackViewDistributionFillEqually;
-    s.spacing = spacing;
-    return s;
-}
-
-// Fills the cell with the views, five to a row.
-static void addGrid(PSTableCell *cell, NSArray<UIView *> *views, CGFloat spacing, CGFloat inset) {
-    cell.selectionStyle = UITableViewCellSelectionStyleNone;
-    NSMutableArray *rows = [NSMutableArray new];
-    for (NSUInteger i = 0; i < views.count; i += 5) {
-        NSArray *some = [views subarrayWithRange:NSMakeRange(i, MIN(5, views.count - i))];
-        [rows addObject:stack(some, UILayoutConstraintAxisHorizontal, spacing)];
-    }
-    UIStackView *row = stack(rows, UILayoutConstraintAxisVertical, spacing);
-    row.translatesAutoresizingMaskIntoConstraints = NO;
-    [cell.contentView addSubview:row];
-    [NSLayoutConstraint activateConstraints:@[
-        [row.leadingAnchor constraintEqualToAnchor:cell.contentView.leadingAnchor constant:inset],
-        [row.trailingAnchor constraintEqualToAnchor:cell.contentView.trailingAnchor constant:-inset],
-        [row.topAnchor constraintEqualToAnchor:cell.contentView.topAnchor constant:inset],
-        [row.bottomAnchor constraintEqualToAnchor:cell.contentView.bottomAnchor constant:-inset],
-    ]];
-}
-
 #pragma mark - Designs
 
 @interface TGDesignTile : UIControl
@@ -101,23 +74,71 @@ static void addGrid(PSTableCell *cell, NSArray<UIView *> *views, CGFloat spacing
 
 @end
 
+// Lets a swipe start on a lamp. Normally a control keeps the touch to itself.
+@interface TGSwipeView : UIScrollView
+@end
+
+@implementation TGSwipeView
+- (BOOL)touchesShouldCancelInContentView:(UIView *)view { return YES; }
+@end
+
+static const CGFloat kTileWidth = 92, kTileGap = 8, kGroupGap = 22, kInset = 14;
+
+@interface TGDesignCell () <UIScrollViewDelegate>
+@end
+
 @implementation TGDesignCell {
+    UISegmentedControl *_groups;
+    TGSwipeView *_swipe;
     NSArray<TGDesignTile *> *_tiles;
+    NSMutableArray<NSNumber *> *_starts; // where each group begins
+    NSString *_shown; // the design that was last scrolled to
 }
 
 - (instancetype)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(NSString *)identifier specifier:(PSSpecifier *)specifier {
     if (!(self = [super initWithStyle:style reuseIdentifier:identifier specifier:specifier])) return nil;
+    self.selectionStyle = UITableViewCellSelectionStyleNone;
+    _groups = [[UISegmentedControl alloc] initWithItems:TGDesignGroups()];
+    _groups.selectedSegmentIndex = 0;
+    [_groups addTarget:self action:@selector(jump) forControlEvents:UIControlEventValueChanged];
+    [self.contentView addSubview:_groups];
+
+    _swipe = [TGSwipeView new];
+    _swipe.showsHorizontalScrollIndicator = NO;
+    _swipe.alwaysBounceHorizontal = YES;
+    _swipe.scrollsToTop = NO;
+    _swipe.decelerationRate = UIScrollViewDecelerationRateFast;
+    _swipe.delegate = self;
+    [self.contentView addSubview:_swipe];
+
     NSMutableArray *tiles = [NSMutableArray new];
-    for (NSString *design in TGDesigns()) {
-        TGDesignTile *tile = [[TGDesignTile alloc] initWithDesign:design];
-        [tile addTarget:self action:@selector(tapped:) forControlEvents:UIControlEventTouchUpInside];
-        [tiles addObject:tile];
+    _starts = [NSMutableArray new];
+    CGFloat x = kInset;
+    for (NSUInteger g = 0; g < TGDesignGroups().count; g++) {
+        if (g) x += kGroupGap - kTileGap;
+        [_starts addObject:@(x - kInset)];
+        for (NSString *design in TGDesignsInGroup(g)) {
+            TGDesignTile *tile = [[TGDesignTile alloc] initWithDesign:design];
+            tile.frame = CGRectMake(x, 0, kTileWidth, 140);
+            [tile addTarget:self action:@selector(tapped:) forControlEvents:UIControlEventTouchUpInside];
+            [_swipe addSubview:tile];
+            [tiles addObject:tile];
+            x += kTileWidth + kTileGap;
+        }
     }
     _tiles = tiles;
-    addGrid(self, tiles, 8, 12);
+    _swipe.contentSize = CGSizeMake(x - kTileGap + kInset, 140);
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(refresh) name:TGStyleChanged object:nil];
     [self refresh];
     return self;
+}
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    CGFloat w = self.contentView.bounds.size.width;
+    _groups.frame = CGRectMake(kInset, 14, w - 2 * kInset, 32);
+    _swipe.frame = CGRectMake(0, 60, w, 140);
+    [self scrollToChosen:NO];
 }
 
 - (void)tapped:(TGDesignTile *)tile { TGChoose(@"design", tile.design); }
@@ -125,11 +146,48 @@ static void addGrid(PSTableCell *cell, NSArray<UIView *> *views, CGFloat spacing
 - (void)refresh {
     NSString *design = TGStoredString(@"design", @"bulb"), *color = TGStoredString(@"color", @"brass");
     for (TGDesignTile *tile in _tiles) [tile showSelected:[tile.design isEqual:design] color:color];
+    [self scrollToChosen:YES];
+}
+
+// Brings the lamp in use into view, but only when it is a different one than before.
+- (void)scrollToChosen:(BOOL)animated {
+    NSString *design = TGStoredString(@"design", @"bulb");
+    if (_swipe.bounds.size.width <= 0 || [design isEqual:_shown]) return;
+    _shown = design;
+    for (TGDesignTile *tile in _tiles) {
+        if (![tile.design isEqual:design]) continue;
+        [self scrollTo:CGRectGetMidX(tile.frame) - _swipe.bounds.size.width / 2 animated:animated];
+        for (NSUInteger g = 0; g < _starts.count; g++) if ([TGDesignsInGroup(g) containsObject:design]) _groups.selectedSegmentIndex = g;
+    }
+}
+
+- (void)scrollTo:(CGFloat)x animated:(BOOL)animated {
+    CGFloat end = MAX(_swipe.contentSize.width - _swipe.bounds.size.width, 0);
+    [_swipe setContentOffset:CGPointMake(MIN(MAX(x, 0), end), 0) animated:animated];
+}
+
+- (void)jump {
+    [self scrollTo:_starts[_groups.selectedSegmentIndex].doubleValue animated:YES];
+}
+
+// Highlights the group in the middle while a finger is swiping.
+- (void)scrollViewDidScroll:(UIScrollView *)view {
+    if (!view.dragging && !view.decelerating) return;
+    [self showGroup];
+}
+
+- (void)showGroup {
+    CGFloat middle = CGRectGetMidX(_swipe.bounds);
+    NSInteger group = 0;
+    for (NSUInteger g = 1; g < _starts.count; g++) if (middle >= _starts[g].doubleValue) group = g;
+    if (_groups.selectedSegmentIndex != group) _groups.selectedSegmentIndex = group;
 }
 
 @end
 
 #pragma mark - Colors
+
+static NSString *const kAuto = @"auto", *const kAny = @"any"; // the two dots that aren't one fixed color
 
 @interface TGColorDot : UIControl
 @property (nonatomic, copy) NSString *color;
@@ -137,34 +195,64 @@ static void addGrid(PSTableCell *cell, NSArray<UIView *> *views, CGFloat spacing
 
 @implementation TGColorDot {
     CAShapeLayer *_ring, *_dot;
+    CAGradientLayer *_rainbow;
 }
 
 - (instancetype)initWithColor:(NSString *)color {
     if (!(self = [super initWithFrame:CGRectZero])) return nil;
     _color = color;
-    _dot = [CAShapeLayer layer];
-    _dot.fillColor = TGPaint(color).CGColor;
-    _dot.strokeColor = [UIColor colorWithWhite:0.5 alpha:0.35].CGColor;
-    _dot.lineWidth = 1;
     _ring = [CAShapeLayer layer];
     _ring.fillColor = nil;
     _ring.strokeColor = TGAccent().CGColor;
     _ring.lineWidth = 2.5;
     [self.layer addSublayer:_ring];
+    if ([color isEqual:kAny]) {
+        _rainbow = [CAGradientLayer layer];
+        _rainbow.type = kCAGradientLayerConic;
+        _rainbow.startPoint = CGPointMake(0.5, 0.5);
+        _rainbow.endPoint = CGPointMake(0.5, 0);
+        NSMutableArray *hues = [NSMutableArray new];
+        for (int i = 0; i <= 6; i++) [hues addObject:(id)[UIColor colorWithHue:i / 6.0 saturation:0.85 brightness:1 alpha:1].CGColor];
+        _rainbow.colors = hues;
+        _rainbow.bounds = CGRectMake(0, 0, 30, 30);
+        _rainbow.cornerRadius = 15;
+        [self.layer addSublayer:_rainbow];
+    }
+    _dot = [CAShapeLayer layer];
+    _dot.strokeColor = [UIColor colorWithWhite:0.5 alpha:0.35].CGColor;
+    _dot.lineWidth = 1;
     [self.layer addSublayer:_dot];
+    if ([color isEqual:kAuto]) {
+        UILabel *name = [[UILabel alloc] initWithFrame:self.bounds];
+        name.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        name.text = @"Auto";
+        name.textAlignment = NSTextAlignmentCenter;
+        name.font = [UIFont systemFontOfSize:10 weight:UIFontWeightBold];
+        name.textColor = UIColor.labelColor;
+        [self addSubview:name];
+    }
     self.isAccessibilityElement = YES;
-    self.accessibilityLabel = TGColorName(color);
+    self.accessibilityLabel = [color isEqual:kAuto] ? @"Automatic" : [color isEqual:kAny] ? @"Pick any color" : TGColorName(color);
     return self;
 }
 
 - (void)layoutSubviews {
     [super layoutSubviews];
     CGPoint c = CGPointMake(CGRectGetMidX(self.bounds), CGRectGetMidY(self.bounds));
-    _dot.path = [UIBezierPath bezierPathWithArcCenter:c radius:15 startAngle:0 endAngle:2 * M_PI clockwise:YES].CGPath;
-    _ring.path = [UIBezierPath bezierPathWithArcCenter:c radius:20 startAngle:0 endAngle:2 * M_PI clockwise:YES].CGPath;
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    _rainbow.position = c;
+    _dot.path = [UIBezierPath bezierPathWithArcCenter:c radius:_rainbow ? 9 : 15 startAngle:0 endAngle:2 * M_PI clockwise:YES].CGPath;
+    _ring.path = [UIBezierPath bezierPathWithArcCenter:c radius:19 startAngle:0 endAngle:2 * M_PI clockwise:YES].CGPath;
+    [CATransaction commit];
 }
 
-- (void)showSelected:(BOOL)selected {
+// `chosen` is the color in use. The rainbow dot shows it in its middle when it is one of a kind.
+- (void)showChosen:(NSString *)chosen {
+    BOOL any = [_color isEqual:kAny], automatic = [_color isEqual:kAuto], own = TGIsColor(chosen) && ![TGColors() containsObject:chosen];
+    BOOL selected = any ? own : automatic ? !TGIsColor(chosen) : [_color isEqual:chosen];
+    UIColor *fill = automatic ? UIColor.tertiarySystemFillColor : any ? (own ? TGPaint(chosen) : UIColor.whiteColor) : TGPaint(_color);
+    _dot.fillColor = [fill resolvedColorWithTraitCollection:self.traitCollection].CGColor;
     _ring.opacity = selected ? 1 : 0;
     self.accessibilityTraits = UIAccessibilityTraitButton | (selected ? UIAccessibilityTraitSelected : 0);
 }
@@ -175,26 +263,73 @@ static void addGrid(PSTableCell *cell, NSArray<UIView *> *views, CGFloat spacing
     NSArray<TGColorDot *> *_dots;
 }
 
+- (NSString *)tg_key { return @"color"; }
+- (NSString *)tg_fallback { return @"brass"; }
+- (NSArray<NSString *> *)tg_choices { return [TGColors() arrayByAddingObject:kAny]; }
+- (UIColor *)tg_paint { return TGPaint(TGStoredString(@"color", @"brass")); }
+
 - (instancetype)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(NSString *)identifier specifier:(PSSpecifier *)specifier {
     if (!(self = [super initWithStyle:style reuseIdentifier:identifier specifier:specifier])) return nil;
+    self.selectionStyle = UITableViewCellSelectionStyleNone;
     NSMutableArray *dots = [NSMutableArray new];
-    for (NSString *color in TGColors()) {
+    for (NSString *color in self.tg_choices) {
         TGColorDot *dot = [[TGColorDot alloc] initWithColor:color];
         [dot addTarget:self action:@selector(tapped:) forControlEvents:UIControlEventTouchUpInside];
         [dots addObject:dot];
     }
     _dots = dots;
-    addGrid(self, dots, 0, 6);
+    UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:dots];
+    row.distribution = UIStackViewDistributionFillEqually;
+    row.frame = CGRectInset(self.contentView.bounds, 6, 6);
+    row.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    [self.contentView addSubview:row];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(refresh) name:TGStyleChanged object:nil];
     [self refresh];
     return self;
 }
 
-- (void)tapped:(TGColorDot *)dot { TGChoose(@"color", dot.color); }
-
 - (void)refresh {
-    NSString *color = TGStoredString(@"color", @"brass");
-    for (TGColorDot *dot in _dots) [dot showSelected:[dot.color isEqual:color]];
+    NSString *chosen = TGStoredString(self.tg_key, self.tg_fallback);
+    for (TGColorDot *dot in _dots) [dot showChosen:chosen];
 }
 
+- (void)traitCollectionDidChange:(UITraitCollection *)before {
+    [super traitCollectionDidChange:before];
+    [self refresh]; // light and dark
+}
+
+- (void)tapped:(TGColorDot *)dot {
+    if (![dot.color isEqual:kAny]) {
+        TGChoose(self.tg_key, dot.color);
+        return;
+    }
+    UIResponder *page = self;
+    while (page && ![page isKindOfClass:UIViewController.class]) page = page.nextResponder;
+    UIColorPickerViewController *picker = [UIColorPickerViewController new];
+    picker.title = [self.tg_key isEqual:@"color"] ? @"Lamp Color" : @"Cord Color";
+    picker.supportsAlpha = NO;
+    picker.selectedColor = self.tg_paint;
+    picker.delegate = self;
+    // An iPad shows it in a bubble that needs somewhere to point at.
+    picker.modalPresentationStyle = UIModalPresentationPopover;
+    picker.popoverPresentationController.sourceView = dot;
+    picker.popoverPresentationController.sourceRect = dot.bounds;
+    [(UIViewController *)page presentViewController:picker animated:YES completion:nil];
+}
+
+- (void)colorPickerViewController:(UIColorPickerViewController *)picker didSelectColor:(UIColor *)color continuously:(BOOL)continuously {
+    if (continuously) return; // wait until the finger lets go
+    NSString *hex = TGHexColor(color);
+    if (![hex isEqual:TGStoredString(self.tg_key, self.tg_fallback)]) TGChoose(self.tg_key, hex);
+}
+
+@end
+
+@implementation TGCordColorCell
+- (NSString *)tg_key { return @"cordColor"; }
+- (NSString *)tg_fallback { return kAuto; }
+- (NSArray<NSString *> *)tg_choices { return [@[kAuto] arrayByAddingObjectsFromArray:super.tg_choices]; }
+- (UIColor *)tg_paint {
+    return TGCordPaint(TGStoredString(@"cordColor", kAuto), TGStoredString(@"color", @"brass"), ![TGStoredString(@"style", @"chain") isEqual:@"cord"]);
+}
 @end

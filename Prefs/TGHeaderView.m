@@ -73,9 +73,7 @@ static UILabel *makeLabel(NSString *text, UIFont *font, UIColor *color) {
     _lamp.accessibilityLabel = @"Preview lamp";
     _lamp.accessibilityTraits = UIAccessibilityTraitButton;
     _chain = [CAShapeLayer layer];
-    _chain.lineWidth = 4.4;
     _chain.lineCap = kCALineCapRound;
-    _chain.lineDashPattern = @[@0.01, @6];
     UIBezierPath *line = [UIBezierPath bezierPath];
     [line moveToPoint:CGPointMake(55, -30)];
     [line addLineToPoint:CGPointMake(55, 72)];
@@ -111,7 +109,10 @@ static UILabel *makeLabel(NSString *text, UIFont *font, UIColor *color) {
 - (void)refresh {
     NSString *design = TGStoredString(@"design", @"bulb"), *color = TGStoredString(@"color", @"brass");
     _pendant.image = TGPendantImage(design, color, _lit);
-    _chain.strokeColor = TGPaint(color).CGColor;
+    BOOL chain = ![TGStoredString(@"style", @"chain") isEqual:@"cord"];
+    _chain.lineWidth = chain ? 4.4 : 2.6;
+    _chain.lineDashPattern = chain ? @[@0.01, @6] : nil;
+    _chain.strokeColor = TGCordPaint(TGStoredString(@"cordColor", @"auto"), color, chain).CGColor;
     _glow.position = CGPointMake(55, 72 + TGPendantInfoFor(design).lightY * 1.2);
     _glow.opacity = _lit ? 1 : 0;
 }

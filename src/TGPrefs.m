@@ -33,6 +33,7 @@ static NSString *text(NSString *key, NSString *fallback) {
     p.chain = ![text(@"style", @"chain") isEqual:@"cord"];
     p.design = text(@"design", @"bulb");
     p.color = text(@"color", @"brass");
+    p.cordColor = text(@"cordColor", @"auto");
     p.length = [readPref(@"length", NSNumber.class, @(TG_DEFAULT_LENGTH)) doubleValue];
     p.shortAction = text(@"shortAction", @"flashlight");
     p.longAction = text(@"longAction", @"dnd");

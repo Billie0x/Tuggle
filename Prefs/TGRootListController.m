@@ -107,7 +107,8 @@ static UIImage *iconTile(NSString *symbol, UIColor *color) {
     NSString *key = [specifier propertyForKey:@"key"];
     if (!key) return;
     CFPreferencesSetAppValue((__bridge CFStringRef)key, (__bridge CFPropertyListRef)value, TG_DOMAIN);
-    [self notifyTweak];
+    if ([key isEqual:@"style"]) TGSettingsChanged(); // the previews show the cord too
+    else [self notifyTweak];
 }
 
 - (void)notifyTweak {
@@ -125,7 +126,7 @@ static UIImage *iconTile(NSString *symbol, UIColor *color) {
             if (key) CFPreferencesSetAppValue((__bridge CFStringRef)key, NULL, TG_DOMAIN);
         }
         // These are set on their own screens, not by rows here.
-        for (NSString *key in @[@"design", @"color", @"position", @"length", @"side"]) {
+        for (NSString *key in @[@"design", @"color", @"cordColor", @"position", @"length", @"side"]) {
             CFPreferencesSetAppValue((__bridge CFStringRef)key, NULL, TG_DOMAIN);
         }
         [self notifyTweak];

@@ -38,7 +38,7 @@
 }
 
 - (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section {
-    if (section == 1) return @"Tap a lamp to hang it up. The color you picked for Tuggle is used for its ring and chain.";
+    if (section == 1) return @"Tap a lamp to hang it up. Lamp Color sets the color of its ring.";
     if (_lamps.count >= TGMaxLamps) return [NSString stringWithFormat:@"You have %lu lamps, which is the most Tuggle can hold. Delete one to add another.", (unsigned long)TGMaxLamps];
     return @"Use any picture. PNGs with a clear background look best, and a plain background can be removed in the next step.";
 }

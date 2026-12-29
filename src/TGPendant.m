@@ -6,8 +6,15 @@
 
 const CGSize TGPendantSize = {60, 90};
 
-NSArray<NSString *> *TGDesigns(void) { return @[@"bulb", @"lantern", @"tassel", @"shade", @"classic",
-    @"moon", @"star", @"planet", @"ufo", @"jellyfish", @"crystal", @"potion", @"skull", @"oni", @"balloon"]; }
+static NSArray<NSArray<NSString *> *> *groups(void) {
+    return @[@[@"bulb", @"lantern", @"tassel", @"shade", @"classic"],
+             @[@"moon", @"star", @"planet", @"ufo", @"balloon"],
+             @[@"jellyfish", @"crystal", @"potion", @"skull", @"oni"]];
+}
+
+NSArray<NSString *> *TGDesignGroups(void) { return @[@"Classic", @"Sky", @"Fantasy"]; }
+NSArray<NSString *> *TGDesignsInGroup(NSUInteger group) { return groups()[group]; }
+NSArray<NSString *> *TGDesigns(void) { return [groups() valueForKeyPath:@"@unionOfArrays.self"]; }
 NSArray<NSString *> *TGColors(void) { return @[@"brass", @"pearl", @"crimson", @"mint", @"midnight"]; }
 
 NSString *TGDesignName(NSString *design) {
@@ -17,7 +24,29 @@ NSString *TGDesignName(NSString *design) {
 }
 
 NSString *TGColorName(NSString *color) {
-    return @{@"brass": @"Brass", @"pearl": @"Pearl", @"crimson": @"Crimson", @"mint": @"Mint", @"midnight": @"Midnight"}[color];
+    return @{@"brass": @"Brass", @"pearl": @"Pearl", @"crimson": @"Crimson", @"mint": @"Mint", @"midnight": @"Midnight"}[color ?: @""] ?: @"Custom color";
+}
+
+static BOOL readHex(NSString *color, uint32_t *hex) {
+    if (color.length != 7 || ![color hasPrefix:@"#"]) return NO;
+    NSCharacterSet *others = [NSCharacterSet characterSetWithCharactersInString:@"0123456789ABCDEFabcdef"].invertedSet;
+    NSString *digits = [color substringFromIndex:1];
+    if ([digits rangeOfCharacterFromSet:others].location != NSNotFound) return NO;
+    *hex = (uint32_t)strtoul(digits.UTF8String, NULL, 16);
+    return YES;
+}
+
+BOOL TGIsColor(id color) {
+    uint32_t hex;
+    return [color isKindOfClass:NSString.class] && ([TGColors() containsObject:color] || readHex(color, &hex));
+}
+
+NSString *TGHexColor(UIColor *color) {
+    CGFloat r = 0, g = 0, b = 0;
+    [color getRed:&r green:&g blue:&b alpha:NULL];
+    // Vivid colors can lie outside of 0 to 1.
+    int (^byte)(CGFloat) = ^(CGFloat v) { return (int)lround(MIN(MAX(v, 0), 1) * 255); };
+    return [NSString stringWithFormat:@"#%02X%02X%02X", byte(r), byte(g), byte(b)];
 }
 
 TGPendantInfo TGPendantInfoFor(NSString *design) {
@@ -44,8 +73,14 @@ UIColor *TGPaint(NSString *color) {
     NSDictionary<NSString *, NSNumber *> *hexes = @{
         @"brass": @0xE0AE4A, @"pearl": @0xE9E6E1, @"crimson": @0xD92B2F, @"mint": @0x55D6A6, @"midnight": @0x3A4566,
     };
-    uint32_t hex = (hexes[color ?: @""] ?: hexes[@"brass"]).unsignedIntValue;
+    uint32_t hex;
+    if (!readHex(color, &hex)) hex = (hexes[color ?: @""] ?: hexes[@"brass"]).unsignedIntValue;
     return [UIColor colorWithRed:(hex >> 16 & 255) / 255.0 green:(hex >> 8 & 255) / 255.0 blue:(hex & 255) / 255.0 alpha:1];
+}
+
+UIColor *TGCordPaint(NSString *cordColor, NSString *lampColor, BOOL chain) {
+    if (TGIsColor(cordColor)) return TGPaint(cordColor);
+    return chain ? TGPaint(lampColor) : [UIColor colorWithWhite:0.95 alpha:1];
 }
 
 NSData *TGEmbedded(NSString *section) {

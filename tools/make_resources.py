@@ -43,13 +43,18 @@ def choice(key, label, options, default, cell="PSLinkListCell"):
     return c
 
 
-# The two picker rows have no "key": iOS would print the saved value on top of them.
+# The picker rows have no "key": iOS would print the saved value on top of them.
 SETTINGS = {"title": "Tuggle", "items": [
     group(),
     switch("enabled", "Enabled", True),
     group("Design"),
-    {"cell": "PSStaticTextCell", "cellClass": "TGDesignCell", "height": 352},
+    {"cell": "PSStaticTextCell", "cellClass": "TGDesignCell", "height": 214},
+    group("Lamp Color"),
     {"cell": "PSStaticTextCell", "cellClass": "TGColorCell", "height": 60},
+    group("Cord", "Auto matches a ball chain to the lamp and keeps a plain cord white. "
+                  "Tap the rainbow circle to pick any color."),
+    choice("style", "Style", [("chain", "Ball Chain"), ("cord", "Cord")], "chain", "PSSegmentCell"),
+    {"cell": "PSStaticTextCell", "cellClass": "TGCordColorCell", "height": 60},
     group(footer="Make lamps from your own pictures, and save or share whole setups."),
     {"cell": "PSLinkCell", "id": "myLamps", "label": "My Lamps", "detail": "TGLampsController"},
     {"cell": "PSLinkCell", "id": "presets", "label": "Presets & Backup", "detail": "TGPresetsController"},
@@ -62,8 +67,6 @@ SETTINGS = {"title": "Tuggle", "items": [
                       "hold the lamp on the real Lock Screen until it buzzes, then drag it."),
     {"cell": "PSLinkCell", "id": "placement", "label": "Placement", "detail": "TGPlacementController"},
     switch("holdToMove", "Hold to Move", True),
-    group("Hangs From"),
-    choice("style", "Style", [("chain", "Ball Chain"), ("cord", "Cord")], "chain", "PSSegmentCell"),
     group("Sound", "A click and a clack, in time with the two haptic clicks. It follows your ringer volume. "
                    "In Silent Mode it follows your media volume instead."),
     switch("sound", "Click Sound", True),

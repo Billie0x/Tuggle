@@ -53,21 +53,20 @@ static const CGFloat kMaxHeight = 0.65; // the lamp's lowest point to hang from,
     [CATransaction commit];
     [self setLit:NO];
 
-    UIColor *paint = TGPaint(prefs.color);
+    UIColor *paint = TGCordPaint(prefs.cordColor, prefs.color, prefs.chain);
     if (prefs.chain) {
         // Zero-length dashes with round ends draw as a row of little balls.
         _cordEdge.lineWidth = 1.2;
         _cordEdge.strokeColor = [paint colorWithAlphaComponent:0.6].CGColor;
         _cord.lineWidth = 4.4;
         _cord.lineDashPattern = @[@0.01, @6];
-        _cord.strokeColor = paint.CGColor;
     } else {
         _cordEdge.lineWidth = 3.6;
         _cordEdge.strokeColor = [UIColor colorWithWhite:0 alpha:0.28].CGColor;
         _cord.lineWidth = 2.2;
         _cord.lineDashPattern = nil;
-        _cord.strokeColor = [UIColor colorWithWhite:0.95 alpha:1].CGColor;
     }
+    _cord.strokeColor = paint.CGColor;
     [self hang];
 }
 

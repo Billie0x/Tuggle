@@ -32,13 +32,55 @@
 			<key>cellClass</key>
 			<string>TGDesignCell</string>
 			<key>height</key>
-			<integer>352</integer>
+			<integer>214</integer>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Lamp Color</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSStaticTextCell</string>
 			<key>cellClass</key>
 			<string>TGColorCell</string>
+			<key>height</key>
+			<integer>60</integer>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Cord</string>
+			<key>footerText</key>
+			<string>Auto matches a ball chain to the lamp and keeps a plain cord white. Tap the rainbow circle to pick any color.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSegmentCell</string>
+			<key>key</key>
+			<string>style</string>
+			<key>label</key>
+			<string>Style</string>
+			<key>default</key>
+			<string>chain</string>
+			<key>validValues</key>
+			<array>
+				<string>chain</string>
+				<string>cord</string>
+			</array>
+			<key>validTitles</key>
+			<array>
+				<string>Ball Chain</string>
+				<string>Cord</string>
+			</array>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSStaticTextCell</string>
+			<key>cellClass</key>
+			<string>TGCordColorCell</string>
 			<key>height</key>
 			<integer>60</integer>
 		</dict>
@@ -259,32 +301,6 @@
 			<string>Hold to Move</string>
 			<key>default</key>
 			<true/>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>label</key>
-			<string>Hangs From</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSSegmentCell</string>
-			<key>key</key>
-			<string>style</string>
-			<key>label</key>
-			<string>Style</string>
-			<key>default</key>
-			<string>chain</string>
-			<key>validValues</key>
-			<array>
-				<string>chain</string>
-				<string>cord</string>
-			</array>
-			<key>validTitles</key>
-			<array>
-				<string>Ball Chain</string>
-				<string>Cord</string>
-			</array>
 		</dict>
 		<dict>
 			<key>cell</key>

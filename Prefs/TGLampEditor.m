@@ -76,7 +76,7 @@ static UILabel *caption(NSString *text) {
     _glow = TGGlowLayer(300);
     [_stage.layer addSublayer:_glow];
     _chain = [CALayer layer];
-    _chain.backgroundColor = TGPaint(_color).CGColor;
+    _chain.backgroundColor = TGCordPaint(TGStoredString(@"cordColor", @"auto"), _color, ![TGStoredString(@"style", @"chain") isEqual:@"cord"]).CGColor;
     [_stage.layer addSublayer:_chain];
     _preview = [UIImageView new];
     [_stage addSubview:_preview];

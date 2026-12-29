@@ -1,7 +1,9 @@
-### Fixed
-- Every pull now turns the lamp on or off, for short, long and double pulls, any action and any lamp, including your own. Before, the light only followed the short pull.
+### New
+- **Any color:** pick any color for the lamp, and a separate one for the cord or chain. Auto keeps the cord the way it was.
+- **Easier to browse:** the 15 lamps are now one row to swipe through, in three groups: Classic, Sky and Fantasy.
 
 ### New in 1.4
+- **Pull on, pull off:** every pull turns the lamp on or off, whatever the pull does and whichever lamp you use.
 - **Your own lamps:** turn any picture into a lamp in Settings → Tuggle → My Lamps. Remove a plain background, choose a shape and size, and hang it up. You can keep up to 20.
 - **Presets:** save your whole setup, then switch between setups in Settings → Tuggle → Presets & Backup.
 - **Import and export:** share one lamp, one preset or everything as a `.tuggle` file. Importing never removes your own lamps or presets, and your settings only change if you choose to use the file's setup.

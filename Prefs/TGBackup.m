@@ -44,10 +44,11 @@ static NSDictionary *checkedSetup(NSDictionary *from) {
         BOOL ok = allowed ? value && [allowed containsObject:value] : [value isKindOfClass:NSNumber.class];
         setup[key] = !ok ? row[@"default"] : allowed ? value : @([value boolValue]);
     }
-    NSString *design = from[@"design"], *color = from[@"color"];
+    NSString *design = from[@"design"];
     BOOL custom = [design isKindOfClass:NSString.class] && TGIsCustomDesign(design) && design.length <= 64;
     setup[@"design"] = custom || [TGDesigns() containsObject:design ?: @""] ? design : @"bulb";
-    setup[@"color"] = [TGColors() containsObject:color ?: @""] ? color : @"brass";
+    setup[@"color"] = TGIsColor(from[@"color"]) ? from[@"color"] : @"brass";
+    setup[@"cordColor"] = TGIsColor(from[@"cordColor"]) ? from[@"cordColor"] : @"auto";
     setup[@"position"] = number(from[@"position"], 0, 1, TG_DEFAULT_POSITION);
     setup[@"length"] = number(from[@"length"], 40, 1000, TG_DEFAULT_LENGTH);
     return setup;
@@ -61,6 +62,7 @@ NSDictionary *TGCurrentSetup(void) {
     }
     now[@"design"] = prefs.design;
     now[@"color"] = prefs.color;
+    now[@"cordColor"] = prefs.cordColor;
     now[@"position"] = @(prefs.position);
     now[@"length"] = @(prefs.length);
     return checkedSetup(now);

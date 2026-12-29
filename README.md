@@ -17,13 +17,13 @@
   <a href="https://github.com/Billie0x/Tuggle/releases"><b>⬇️ Download Tuggle</b></a>
 </p>
 
-## 15 lamps, 5 colors
+## 15 lamps, any color
 
 <p align="center">
   <img src="docs/designs.png" alt="The lamp designs: Bulb, Lantern, Tassel, Lamp, Bead, Moon, Star, Planet, UFO, Jellyfish, Crystal, Potion, Skull, Oni and Balloon" width="820">
 </p>
 
-Every lamp comes in Brass, Pearl, Crimson, Mint and Midnight, on a ball chain or a plain cord.
+Every lamp comes in Brass, Pearl, Crimson, Mint and Midnight, or any color you pick. It hangs from a ball chain or a plain cord, which has its own color.
 
 **Or make your own.** Turn any picture into a lamp in **Settings → Tuggle → My Lamps**: remove a plain background, pick a shape and size, and it hangs, swings and lights up like the rest. Tuggle holds up to 20.
 
