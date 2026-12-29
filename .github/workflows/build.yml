@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 30
     env:
       THEOS: ${{ github.workspace }}/theos
-      THEOS_COMMIT: 038e89b
+      THEOS_COMMIT: 038e89b60f86d3a680417554acc19aca51b8f07d
     steps:
       - uses: actions/checkout@v5
         with:
@@ -35,8 +35,11 @@ jobs:
 
       - name: Get Theos (roothide's version builds both kinds)
         run: |
-          git clone https://github.com/roothide/theos.git "$THEOS"
-          git -C "$THEOS" checkout "$THEOS_COMMIT"
+          # Asked for by its full id, since it may not be part of any branch.
+          git init -q "$THEOS"
+          git -C "$THEOS" remote add origin https://github.com/roothide/theos.git
+          git -C "$THEOS" fetch -q --depth 1 origin "$THEOS_COMMIT"
+          git -C "$THEOS" checkout -q FETCH_HEAD
           git -C "$THEOS" submodule update --init --recursive --depth 1
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdks
           git -C sdks sparse-checkout set iPhoneOS16.5.sdk
