@@ -68,7 +68,7 @@ SETTINGS = {"title": "Tuggle", "items": [
                    "In Silent Mode it follows your media volume instead."),
     switch("sound", "Click Sound", True),
     switch("soundInSilent", "Play in Silent Mode", False),
-    group("Feel", "The lamp lights up while the short pull's switch is on."),
+    group("Feel", "With Light Up, every pull turns the lamp on or off, whichever lamp you use and whatever the pull does. It also follows when you change the switch somewhere else."),
     switch("glow", "Light Up", True),
     switch("label", "Show Label", True),
     switch("haptics", "Haptics", True),

@@ -6,6 +6,7 @@ static const CGFloat kTouch = 14;        // how far outside the lamp a touch sti
 static const CGFloat kStill = 10;        // a hold may wobble by this much
 static const NSTimeInterval kHold = 0.6; // how long until the lamp can be moved
 static const NSTimeInterval kDoubleWindow = 0.4;
+static const NSTimeInterval kSettle = 1.5; // how long a switch may take to report a pull
 
 static dispatch_time_t after(NSTimeInterval seconds) {
     return dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC));
@@ -24,6 +25,10 @@ static dispatch_time_t after(NSTimeInterval seconds) {
     dispatch_block_t _pendingShort, _pendingHold;
     NSUInteger _labelToken, _checks;
     NSTimer *_watch;
+    BOOL _shining;            // whether the light is on
+    NSString *_follow;        // the switch that can also change the light from elsewhere
+    TGState _seen;            // how that switch was last time
+    CFTimeInterval _settled;  // until then, its changes come from a pull
     BOOL _silent;             // the phone is, or may be, in Silent Mode
 }
 
@@ -61,7 +66,9 @@ static dispatch_time_t after(NSTimeInterval seconds) {
     [self cancel:&_pendingShort];
     [self cancel:&_pendingHold];
     _moving = NO;
-    [super applyPrefs:prefs];
+    [super applyPrefs:prefs]; // starts out dark
+    [self chooseSwitch];
+    [self showLight];
     [self refreshGlow];
 }
 
@@ -70,16 +77,47 @@ static dispatch_time_t after(NSTimeInterval seconds) {
     [self nudge:_prefs.position < 0.5 ? 90 : -90];
 }
 
-- (void)refreshGlow {
-    if (!_prefs.glow) {
-        [self setLit:NO];
-        return;
+#pragma mark - Light
+
+- (void)showLight {
+    [self setLit:_prefs.glow && _shining];
+}
+
+// Every pull flips the light, whatever the pull does and whichever lamp is hanging.
+- (void)flipLight:(NSString *)action {
+    _shining = !_shining;
+    if (TGIsSwitch(action)) {
+        _follow = action;
+        _seen = TGStateUnknown;
     }
-    NSString *action = _prefs.shortAction;
+    _settled = CACurrentMediaTime() + kSettle;
+    [self showLight];
+}
+
+// Until the first pull: the flashlight if any pull has it, or else the first pull that is a switch.
+- (void)chooseSwitch {
+    NSArray<NSString *> *pulls = @[_prefs.shortAction, _prefs.longAction, _prefs.doubleAction];
+    if (_follow && [pulls containsObject:_follow]) return;
+    _follow = nil;
+    _seen = TGStateUnknown;
+    for (NSString *action in pulls) if (!_follow && TGIsSwitch(action)) _follow = action;
+    if ([pulls containsObject:@"flashlight"]) _follow = @"flashlight";
+}
+
+// Follows the switch when it is turned on or off somewhere else, such as in Control Center.
+- (void)refreshGlow {
+    NSString *action = _follow;
+    if (!action || !_prefs.glow) return;
     __weak TGCordView *weakSelf = self;
     TGQueryState(action, ^(TGState state) {
         TGCordView *me = weakSelf;
-        if (me && [me->_prefs.shortAction isEqual:action]) [me setLit:me->_prefs.glow && state == TGStateOn];
+        if (!me || ![me->_follow isEqual:action] || state == TGStateUnknown) return;
+        BOOL changed = state != me->_seen;
+        me->_seen = state;
+        // Right after a pull, the change is the pull's own, and the light has already flipped.
+        if (!changed || CACurrentMediaTime() < me->_settled) return;
+        me->_shining = state == TGStateOn;
+        [me showLight];
     });
 }
 
@@ -102,7 +140,7 @@ static dispatch_time_t after(NSTimeInterval seconds) {
 - (void)checkSwitch {
     if (self.hidden || !self.window || !_prefs.glow) return;
     // These two have to ask another process, so ask less often.
-    BOOL slow = [_prefs.shortAction isEqual:@"dnd"] || [_prefs.shortAction isEqual:@"lowpower"];
+    BOOL slow = [_follow isEqual:@"dnd"] || [_follow isEqual:@"lowpower"];
     if (++_checks % (slow ? 4 : 1) == 0) [self refreshGlow];
 }
 
@@ -230,13 +268,14 @@ static dispatch_time_t after(NSTimeInterval seconds) {
 }
 
 - (void)run:(NSString *)action {
+    [self flipLight:action];
     if ([action isEqual:@"none"]) return;
     __weak TGCordView *weakSelf = self;
     TGRunAction(action, ^(NSString *label) {
         [weakSelf show:label];
+        // Notes the new state while it still counts as the pull's own. Radios need a moment to report it.
         [weakSelf refreshGlow];
-        // Radios take a moment to report their new state.
-        dispatch_after(after(1), dispatch_get_main_queue(), ^{ [weakSelf refreshGlow]; });
+        dispatch_after(after(kSettle * 0.8), dispatch_get_main_queue(), ^{ [weakSelf refreshGlow]; });
     });
 }
 

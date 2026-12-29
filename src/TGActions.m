@@ -240,6 +240,10 @@ static NSDictionary<NSString *, NSString *> *switchNames(void) {
     };
 }
 
+BOOL TGIsSwitch(NSString *action) {
+    return switchNames()[action ?: @""] != nil;
+}
+
 static TGState readState(NSString *a) {
     if ([a isEqual:@"flashlight"]) return flashlightState();
     if ([a isEqual:@"dnd"]) return dndState();

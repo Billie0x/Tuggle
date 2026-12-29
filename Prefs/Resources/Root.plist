@@ -320,7 +320,7 @@
 			<key>label</key>
 			<string>Feel</string>
 			<key>footerText</key>
-			<string>The lamp lights up while the short pull's switch is on.</string>
+			<string>With Light Up, every pull turns the lamp on or off, whichever lamp you use and whatever the pull does. It also follows when you change the switch somewhere else.</string>
 		</dict>
 		<dict>
 			<key>cell</key>

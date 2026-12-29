@@ -3,7 +3,7 @@
 // The lamp on the Lock Screen: pull it to run actions, hold it to move it.
 // Covers the whole screen but only catches touches on the lamp.
 @interface TGCordView : TGLampView
-- (void)refreshGlow;  // lights the lamp if the short pull's switch is on
+- (void)refreshGlow;  // catches up if the switch was changed somewhere else
 // While awake, the light follows its switch no matter what flips it: Control Center, Siri, anything.
 @property (nonatomic) BOOL awake;
 - (void)sway;         // a small swing, for when the screen wakes

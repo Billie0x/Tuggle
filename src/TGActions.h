@@ -10,5 +10,8 @@ typedef NS_ENUM(NSInteger, TGState) {
 // or nil for actions that should stay quiet. Call on the main thread; completion is on main too.
 void TGRunAction(NSString *action, void (^completion)(NSString *label));
 
+// Whether the action turns something on and off, rather than just doing something once.
+BOOL TGIsSwitch(NSString *action);
+
 // Asks whether the action's switch is on right now. Completion is on the main thread.
 void TGQueryState(NSString *action, void (^completion)(TGState state));

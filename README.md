@@ -10,7 +10,7 @@
 
 <p align="center">
   <b>Tuggle hangs a lamp from the top of your Lock Screen.</b><br>
-  Give it a tug to flip a switch. It swings, it clicks, and it lights up while the switch is on.
+  Give it a tug to flip a switch. It swings, it clicks, and it lights up.
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ Every lamp comes in Brass, Pearl, Crimson, Mint and Midnight, on a ball chain or
 | | |
 |---|---|
 | 🪢 **Three pulls** | Short, long and double pulls each run their own action. Move back up before letting go to cancel. |
-| 💡 **A light that tells the truth** | The lamp glows while the short pull's switch is on, even if you flip that switch somewhere else. |
+| 💡 **Pull on, pull off** | Every pull turns the lamp on or off, custom lamps included. It also follows when you change the switch somewhere else, such as in Control Center. |
 | 🔊 **Click, clack** | An optional pull-chain sound in time with the haptics, with its own choice for Silent Mode. |
 | 📍 **Hang it anywhere** | Hold the lamp to drag it, or place it on a live preview in Settings. |
 | 🖼️ **Your own lamps** | Made from your photos, drawings or logos. |
