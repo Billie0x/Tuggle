@@ -1,3 +1,4 @@
+#import <dlfcn.h>
 #import <notify.h>
 #import <objc/runtime.h>
 #import "TGCordView.h"
@@ -14,18 +15,38 @@
 static TGPrefs *prefs;
 static TGCordView *cord;
 static __weak CSCoverSheetViewController *sheet;
-static BOOL screenOff;
+static BOOL screenOff, displayOff;
+// The same screen is the Lock Screen first, and Notification Center once it has been dismissed.
+static BOOL dismissed;
 
+// Also says yes while Notification Center is fully open, so it can't tell the two apart.
 static BOOL isLocked(void) {
     SBLockScreenManager *m = [%c(SBLockScreenManager) sharedInstance];
     return [m respondsToSelector:@selector(isUILocked)] ? [m isUILocked] : YES;
 }
 
-// The Lock Screen doubles as Notification Center once the phone is unlocked. There, only the
-// setting counts: iOS may still call the passcode visible after it was used to unlock.
+// Whether the passcode or Face ID is needed. Always no on a phone without a passcode.
+static BOOL needsPasscode(void) {
+    static int (*lockState)(CFDictionaryRef);
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        void *keybag = dlopen("/System/Library/PrivateFrameworks/MobileKeyBag.framework/MobileKeyBag", RTLD_LAZY);
+        if (keybag) lockState = (int (*)(CFDictionaryRef))dlsym(keybag, "MKBGetDeviceLockState");
+    });
+    int state = lockState ? lockState(NULL) : 0;
+    return state == 1 || state == 2; // locked, or just locking
+}
+
+// Notices when the phone has really been locked. Opening Notification Center does neither of these.
+static void checkLock(void) {
+    if (needsPasscode() || ((screenOff || displayOff) && isLocked())) dismissed = NO;
+}
+
 static void updateHidden(void) {
     CSCoverSheetViewController *vc = sheet;
-    if (!isLocked()) cord.hidden = !prefs.showInNotificationCenter;
+    checkLock();
+    // In Notification Center only the setting counts.
+    if (dismissed) cord.hidden = !prefs.showInNotificationCenter;
     else cord.hidden = [vc respondsToSelector:@selector(isPasscodeLockVisible)] && [vc isPasscodeLockVisible];
 }
 
@@ -55,7 +76,7 @@ static void refresh(void) {
 }
 
 static void passcodeChanged(BOOL visible) {
-    if (visible && isLocked()) cord.hidden = YES;
+    if (visible && !dismissed) cord.hidden = YES;
     else refresh();
 }
 
@@ -82,6 +103,7 @@ static void passcodeChanged(BOOL visible) {
 
 - (void)viewDidDisappear:(BOOL)animated {
     %orig;
+    if (!needsPasscode()) dismissed = YES;
     cord.awake = NO;
     [cord pause];
 }
@@ -135,6 +157,7 @@ static void prefsChanged(CFNotificationCenterRef c, void *o, CFStringRef n, cons
         notify_register_dispatch("com.apple.springboard.hasBlankedScreen", &token, dispatch_get_main_queue(), ^(int t) {
             uint64_t blanked = 0;
             notify_get_state(t, &blanked);
+            checkLock(); // while it still counts as off
             screenOff = blanked != 0;
             if (screenOff) {
                 cord.awake = NO;
@@ -147,6 +170,17 @@ static void prefsChanged(CFNotificationCenterRef c, void *o, CFStringRef n, cons
         // The phone may only count as locked a moment after the Lock Screen appears.
         notify_register_dispatch("com.apple.springboard.lockstate", &token, dispatch_get_main_queue(), ^(int t) {
             if (isLocked()) refresh();
+        });
+        notify_register_dispatch("com.apple.mobile.keybagd.lock_status", &token, dispatch_get_main_queue(), ^(int t) {
+            if (needsPasscode()) refresh();
+        });
+        // With an always-on display, the screen dims instead of going blank.
+        notify_register_dispatch("com.apple.iokit.hid.displayStatus", &token, dispatch_get_main_queue(), ^(int t) {
+            uint64_t on = 1;
+            notify_get_state(t, &on);
+            checkLock();
+            displayOff = on == 0;
+            updateHidden();
         });
     }
 }

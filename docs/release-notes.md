@@ -1,5 +1,5 @@
 ### Fixed
-- The Notification Center switch works again: off hides the lamp there, on shows it.
+- With the Notification Center switch off, the lamp no longer pops up once Notification Center is fully open.
 
 ### New in 1.5
 - **Any color:** pick any color for the lamp, and a separate one for the cord or chain. Auto keeps the cord the way it was.
