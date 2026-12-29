@@ -13,12 +13,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-latest # one Mac makes both packages, since GitHub can be short on them
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        scheme: [rootless, roothide]
     env:
       THEOS: ${{ github.workspace }}/theos
       THEOS_COMMIT: 038e89b
@@ -45,23 +41,33 @@ jobs:
           mv sdks/iPhoneOS16.5.sdk "$THEOS/sdks/"
 
       - name: Build
-        working-directory: tuggle
         run: |
-          python3 tools/make_resources.py
-          gmake package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=${{ matrix.scheme }}
+          python3 tuggle/tools/make_resources.py
+          for scheme in rootless roothide; do
+            cp -R tuggle "build-$scheme"
+            gmake -C "build-$scheme" package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME="$scheme"
+          done
 
-      - name: Check it is safe on A12 and newer
-        working-directory: tuggle
+      - name: Check both are safe on A12 and newer
         run: |
-          dpkg-deb -x packages/*.deb unpacked
-          python3 tools/check_abi.py unpacked
-          mkdir out
-          cp packages/*.deb "out/Tuggle_$(sed -n 's/^Version: //p' control)_${{ matrix.scheme }}.deb"
+          version="$(sed -n 's/^Version: //p' tuggle/control)"
+          for scheme in rootless roothide; do
+            dpkg-deb -x "build-$scheme"/packages/*.deb "unpacked-$scheme"
+            python3 tuggle/tools/check_abi.py "unpacked-$scheme"
+            mkdir -p "out/$scheme"
+            cp "build-$scheme"/packages/*.deb "out/$scheme/Tuggle_${version}_$scheme.deb"
+          done
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Tuggle-${{ matrix.scheme }}
-          path: tuggle/out/*.deb
+          name: Tuggle-rootless
+          path: out/rootless/*.deb
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tuggle-roothide
+          path: out/roothide/*.deb
           if-no-files-found: error
 
   release:
