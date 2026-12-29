@@ -40,6 +40,8 @@ void TGRopeBeginDrag(TGRope *r);
 int TGRopeDrag(TGRope *r, double fingerX, double fingerY);
 // Lets go. Returns the stage the pull ended on.
 int TGRopeEndDrag(TGRope *r);
+// Hangs the cord somewhere else or changes its length. The bead swings along.
+void TGRopeMove(TGRope *r, double anchorX, double restLength);
 // Pushes the bead sideways (points per second).
 void TGRopeNudge(TGRope *r, double velocityX);
 // Advances by dt seconds. Returns false once the cord is at rest, so drawing can stop.

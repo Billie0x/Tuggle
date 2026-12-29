@@ -24,15 +24,24 @@ static NSString *text(NSString *key, NSString *fallback) {
     p.label = flag(@"label", YES);
     p.glow = flag(@"glow", YES);
     p.sway = flag(@"sway", YES);
-    p.onLeft = [text(@"side", @"right") isEqual:@"left"];
+    p.holdToMove = flag(@"holdToMove", YES);
+    // Up to 1.1 there was only a left or right side.
+    double side = [text(@"side", @"right") isEqual:@"left"] ? 0 : TG_DEFAULT_POSITION;
+    p.position = MIN(MAX([readPref(@"position", NSNumber.class, @(side)) doubleValue], 0), 1);
     p.chain = ![text(@"style", @"chain") isEqual:@"cord"];
     p.design = text(@"design", @"bulb");
     p.color = text(@"color", @"brass");
-    p.length = MIN(MAX([readPref(@"length", NSNumber.class, @120) doubleValue], 80), 320);
+    p.length = [readPref(@"length", NSNumber.class, @(TG_DEFAULT_LENGTH)) doubleValue];
     p.shortAction = text(@"shortAction", @"flashlight");
     p.longAction = text(@"longAction", @"dnd");
     p.doubleAction = text(@"doubleAction", @"none");
     return p;
+}
+
+- (void)savePlacement {
+    CFPreferencesSetAppValue(CFSTR("position"), (__bridge CFNumberRef)@(self.position), TG_DOMAIN);
+    CFPreferencesSetAppValue(CFSTR("length"), (__bridge CFNumberRef)@(self.length), TG_DOMAIN);
+    CFPreferencesAppSynchronize(TG_DOMAIN);
 }
 
 @end

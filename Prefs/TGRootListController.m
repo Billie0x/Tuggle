@@ -15,6 +15,8 @@ static NSDictionary<NSString *, NSArray *> *rowIcons(void) {
         @"shortAction": @[@"hand.tap.fill", UIColor.systemOrangeColor],
         @"longAction": @[@"arrow.down.to.line", UIColor.systemRedColor],
         @"doubleAction": @[@"arrow.2.squarepath", UIColor.systemPurpleColor],
+        @"placement": @[@"iphone", UIColor.systemBlueColor],
+        @"holdToMove": @[@"hand.draw.fill", UIColor.systemGreenColor],
         @"glow": @[@"lightbulb.fill", UIColor.systemYellowColor],
         @"label": @[@"text.bubble.fill", UIColor.systemBlueColor],
         @"haptics": @[@"waveform", UIColor.systemPinkColor],
@@ -81,7 +83,7 @@ static UIImage *iconTile(NSString *symbol, UIColor *color) {
         _specifiers = [self loadSpecifiersFromPlistName:@"Root" target:self];
         NSDictionary *icons = rowIcons();
         for (PSSpecifier *s in _specifiers) {
-            NSArray *icon = icons[[s propertyForKey:@"key"] ?: @""];
+            NSArray *icon = icons[[s propertyForKey:@"key"] ?: s.identifier ?: @""];
             if (icon) [s setProperty:iconTile(icon[0], icon[1]) forKey:@"iconImage"];
         }
     }
@@ -114,6 +116,10 @@ static UIImage *iconTile(NSString *symbol, UIColor *color) {
         for (PSSpecifier *s in self.specifiers) {
             NSString *key = [s propertyForKey:@"key"];
             if (key) CFPreferencesSetAppValue((__bridge CFStringRef)key, NULL, TG_DOMAIN);
+        }
+        // These are set on their own screens, not by rows here.
+        for (NSString *key in @[@"design", @"color", @"position", @"length", @"side"]) {
+            CFPreferencesSetAppValue((__bridge CFStringRef)key, NULL, TG_DOMAIN);
         }
         [self notifyTweak];
         [self reloadSpecifiers];

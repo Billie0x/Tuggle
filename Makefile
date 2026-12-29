@@ -9,7 +9,7 @@ TWEAK_NAME = Tuggle
 # Store the lamp artwork inside the binary. Read back in TGPendant.m.
 PARTS := $(foreach d,classic bulb lantern tassel shade,$(foreach p,mask shade lit,$(d)-$(p)))
 Tuggle_LDFLAGS = $(foreach a,$(PARTS),-Wl,-sectcreate,__TEXT,$(subst -,_,$(a)),assets/$(a).png)
-Tuggle_FILES = Tweak.xm TGCordView.m TGActions.m TGPrefs.m TGPendant.m TGRope.c
+Tuggle_FILES = Tweak.xm TGCordView.m TGLampView.m TGActions.m TGPrefs.m TGPendant.m TGRope.c
 Tuggle_CFLAGS = -fobjc-arc
 Tuggle_FRAMEWORKS = UIKit QuartzCore
 

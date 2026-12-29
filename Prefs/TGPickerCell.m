@@ -1,6 +1,4 @@
 #import "TGPickerCell.h"
-#import <Preferences/PSListController.h>
-#import <Preferences/PSSpecifier.h>
 #import "../TGPendant.h"
 #import "../TGPrefs.h"
 
@@ -15,9 +13,10 @@ NSString *TGStoredString(NSString *key, NSString *fallback) {
     return [value isKindOfClass:NSString.class] ? value : fallback;
 }
 
-static void choose(PSTableCell *cell, NSString *value) {
-    PSSpecifier *specifier = cell.specifier;
-    [(PSListController *)specifier.target setPreferenceValue:value specifier:specifier];
+static void choose(NSString *key, NSString *value) {
+    CFPreferencesSetAppValue((__bridge CFStringRef)key, (__bridge CFStringRef)value, TG_DOMAIN);
+    CFPreferencesAppSynchronize(TG_DOMAIN);
+    CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), TG_CHANGED, NULL, NULL, YES);
     [[UISelectionFeedbackGenerator new] selectionChanged];
     [NSNotificationCenter.defaultCenter postNotificationName:TGStyleChanged object:nil];
 }
@@ -106,7 +105,7 @@ static UIStackView *addRow(PSTableCell *cell, NSArray<UIView *> *views, CGFloat 
     return self;
 }
 
-- (void)tapped:(TGDesignTile *)tile { choose(self, tile.design); }
+- (void)tapped:(TGDesignTile *)tile { choose(@"design", tile.design); }
 
 - (void)refresh {
     NSString *design = TGStoredString(@"design", @"bulb"), *color = TGStoredString(@"color", @"brass");
@@ -176,7 +175,7 @@ static UIStackView *addRow(PSTableCell *cell, NSArray<UIView *> *views, CGFloat 
     return self;
 }
 
-- (void)tapped:(TGColorDot *)dot { choose(self, dot.color); }
+- (void)tapped:(TGColorDot *)dot { choose(@"color", dot.color); }
 
 - (void)refresh {
     NSString *color = TGStoredString(@"color", @"brass");

@@ -1,9 +1,8 @@
-#import "TGPrefs.h"
+#import "TGLampView.h"
 
-// Covers the whole Lock Screen but only catches touches on the lamp.
-@interface TGCordView : UIView
-- (void)applyPrefs:(TGPrefs *)prefs;
+// The lamp on the Lock Screen: pull it to run actions, hold it to move it.
+// Covers the whole screen but only catches touches on the lamp.
+@interface TGCordView : TGLampView
 - (void)refreshGlow;  // lights the lamp if the short pull's switch is on
 - (void)sway;         // a small swing, for when the screen wakes
-- (void)pause;        // stops all drawing until something moves the cord again
 @end

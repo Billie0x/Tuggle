@@ -3,10 +3,15 @@
 #define TG_DOMAIN CFSTR("com.tuggle.tweak")
 #define TG_CHANGED CFSTR("com.tuggle.tweak/changed")
 
+#define TG_DEFAULT_POSITION 1.0
+#define TG_DEFAULT_LENGTH 120.0
+
 // A snapshot of the settings. Defaults must match Prefs/Resources/Root.plist.
 @interface TGPrefs : NSObject
-@property (nonatomic) BOOL enabled, showInNotificationCenter, onLeft, chain, haptics, label, glow, sway;
-@property (nonatomic) CGFloat length;
+@property (nonatomic) BOOL enabled, showInNotificationCenter, chain, haptics, label, glow, sway, holdToMove;
+@property (nonatomic) CGFloat position; // across the screen: 0 = left, 1 = right
+@property (nonatomic) CGFloat length;   // of the cord, in points
 @property (nonatomic, copy) NSString *shortAction, *longAction, *doubleAction, *design, *color;
 + (instancetype)current;
+- (void)savePlacement; // stores position and length
 @end

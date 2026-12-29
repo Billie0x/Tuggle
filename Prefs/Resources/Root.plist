@@ -31,10 +31,6 @@
 			<string>PSStaticTextCell</string>
 			<key>cellClass</key>
 			<string>TGDesignCell</string>
-			<key>key</key>
-			<string>design</string>
-			<key>default</key>
-			<string>bulb</string>
 			<key>height</key>
 			<integer>142</integer>
 		</dict>
@@ -43,10 +39,6 @@
 			<string>PSStaticTextCell</string>
 			<key>cellClass</key>
 			<string>TGColorCell</string>
-			<key>key</key>
-			<string>color</string>
-			<key>default</key>
-			<string>brass</string>
 			<key>height</key>
 			<integer>60</integer>
 		</dict>
@@ -218,27 +210,35 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>label</key>
-			<string>Hangs From</string>
+			<string>Position</string>
+			<key>footerText</key>
+			<string>Placement shows a live Lock Screen to drag the lamp around on. With Hold to Move, you can also hold the lamp on the real Lock Screen until it buzzes, then drag it.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
-			<string>PSSegmentCell</string>
-			<key>key</key>
-			<string>side</string>
+			<string>PSLinkCell</string>
+			<key>id</key>
+			<string>placement</string>
 			<key>label</key>
-			<string>Side</string>
+			<string>Placement</string>
+			<key>detail</key>
+			<string>TGPlacementController</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>key</key>
+			<string>holdToMove</string>
+			<key>label</key>
+			<string>Hold to Move</string>
 			<key>default</key>
-			<string>right</string>
-			<key>validValues</key>
-			<array>
-				<string>left</string>
-				<string>right</string>
-			</array>
-			<key>validTitles</key>
-			<array>
-				<string>Left</string>
-				<string>Right</string>
-			</array>
+			<true/>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Hangs From</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -259,24 +259,6 @@
 				<string>Ball Chain</string>
 				<string>Cord</string>
 			</array>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>label</key>
-			<string>Length</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSSliderCell</string>
-			<key>key</key>
-			<string>length</string>
-			<key>default</key>
-			<integer>120</integer>
-			<key>min</key>
-			<integer>80</integer>
-			<key>max</key>
-			<integer>320</integer>
 		</dict>
 		<dict>
 			<key>cell</key>

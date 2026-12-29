@@ -73,6 +73,13 @@ int TGRopeEndDrag(TGRope *r) {
     return stage;
 }
 
+void TGRopeMove(TGRope *r, double ax, double rest) {
+    r->anchorX = ax;
+    r->restLength = r->length = rest;
+    r->lengthVel = 0;
+    r->calmTime = 0;
+}
+
 void TGRopeNudge(TGRope *r, double vx) {
     // Later nodes move more, as if the cord had been brushed near the bead.
     for (int i = 1; i < TG_ROPE_NODES; i++) r->nodes[i].px -= vx * STEP * i / LAST;
@@ -123,6 +130,15 @@ static double substep(TGRope *r) {
     }
 
     if (!r->dragging) {
+        // When the cord is moved quickly the loop above can't keep up, so never let it get too long.
+        for (int i = 1; i < TG_ROPE_NODES; i++) {
+            TGNode *n = &r->nodes[i];
+            double dx = n->x - r->anchorX, dy = n->y - r->anchorY;
+            double d = hypot(dx, dy), most = seg * i * 1.05;
+            if (d <= most) continue;
+            n->x = r->anchorX + dx / d * most;
+            n->y = r->anchorY + dy / d * most;
+        }
         for (int i = 1; i < TG_ROPE_NODES; i++) {
             TGNode *n = &r->nodes[i];
             double vx = n->x - n->px, vy = n->y - n->py, v = hypot(vx, vy);

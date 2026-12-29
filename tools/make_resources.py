@@ -43,22 +43,24 @@ def choice(key, label, options, default, cell="PSLinkListCell"):
     return c
 
 
+# The two picker rows have no "key": iOS would print the saved value on top of them.
 SETTINGS = {"title": "Tuggle", "items": [
     group(),
     switch("enabled", "Enabled", True),
     group("Design"),
-    {"cell": "PSStaticTextCell", "cellClass": "TGDesignCell", "key": "design", "default": "bulb", "height": 142},
-    {"cell": "PSStaticTextCell", "cellClass": "TGColorCell", "key": "color", "default": "brass", "height": 60},
+    {"cell": "PSStaticTextCell", "cellClass": "TGDesignCell", "height": 142},
+    {"cell": "PSStaticTextCell", "cellClass": "TGColorCell", "height": 60},
     group("Pulls", "Short: let go after the first click. Long: keep pulling until the second click. "
                    "With a double pull set, a short pull waits a moment before it acts. Move back up to cancel."),
     choice("shortAction", "Short Pull", ACTIONS, "flashlight"),
     choice("longAction", "Long Pull", ACTIONS, "dnd"),
     choice("doubleAction", "Double Pull", ACTIONS, "none"),
+    group("Position", "Placement shows a live Lock Screen to drag the lamp around on. With Hold to Move, you can also "
+                      "hold the lamp on the real Lock Screen until it buzzes, then drag it."),
+    {"cell": "PSLinkCell", "id": "placement", "label": "Placement", "detail": "TGPlacementController"},
+    switch("holdToMove", "Hold to Move", True),
     group("Hangs From"),
-    choice("side", "Side", [("left", "Left"), ("right", "Right")], "right", "PSSegmentCell"),
     choice("style", "Style", [("chain", "Ball Chain"), ("cord", "Cord")], "chain", "PSSegmentCell"),
-    group("Length"),
-    {"cell": "PSSliderCell", "key": "length", "default": 120, "min": 80, "max": 320},
     group("Feel", "The lamp lights up while the short pull's switch is on."),
     switch("glow", "Light Up", True),
     switch("label", "Show Label", True),

@@ -1,6 +1,6 @@
 Package: com.tuggle.tweak
 Name: Tuggle
-Version: 1.1.0
+Version: 1.2.0
 Architecture: iphoneos-arm
 Description: A pull lamp for your Lock Screen, in five designs. Tug it to flip a switch.
 Maintainer: Billie

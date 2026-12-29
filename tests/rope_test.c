@@ -64,6 +64,24 @@ int main(void) {
         CHECK(swing > 2 && swing < 60, "  a nudge makes it sway (%.1f pt)", swing);
     }
 
+    for (int f = 0; f < 2; f++) { // carried across the screen and back, fast, while the cord changes length
+        TGRope m;
+        TGRopeInit(&m, 350, -4, 120);
+        bool fine = true;
+        double lag = 0;
+        for (int i = 0; i < 90; i++) {
+            double x = 195 + 155 * cos(i * 0.14), len = 120 + 2.2 * i;
+            TGRopeMove(&m, x, len);
+            TGRopeStep(&m, 1 / rates[f]);
+            fine = fine && sane(&m) && hypot(tip(&m).x - x, tip(&m).y + 4) < len * 1.15;
+            lag = fmax(lag, fabs(tip(&m).x - x));
+        }
+        CHECK(fine, "moving at %.0f fps: the lamp stays on its cord", rates[f]);
+        CHECK(lag > 5, "  and swings behind the finger (%.0f pt)", lag);
+        double end = m.anchorX, t = settle(&m, rates[f]);
+        CHECK(t >= 0 && t < 5 && fabs(tip(&m).x - end) < 2, "  then settles in the new place (%.2fs)", t);
+    }
+
     TGRope r;
     TGRopeInit(&r, 0, 0, 150);
     TGRopeBeginDrag(&r);
