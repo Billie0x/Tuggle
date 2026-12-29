@@ -1,8 +1,11 @@
 # Builds the real packages on a Mac. Only a Mac can build for A12 and newer iPhones.
+# Pushing a tag such as v1.3.0 also publishes them as a release.
 name: Build
 
 on:
   push:
+    branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -60,3 +63,25 @@ jobs:
           name: Tuggle-${{ matrix.scheme }}
           path: tuggle/out/*.deb
           if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: debs
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(sed -n 's/^Version: //p' control)"
+          gh release create "$GITHUB_REF_NAME" debs/*.deb --verify-tag --prerelease \
+            --title "Tuggle ${GITHUB_REF_NAME#v} (beta)" --notes-file docs/release-notes.md

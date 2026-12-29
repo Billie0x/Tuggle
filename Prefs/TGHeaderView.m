@@ -1,6 +1,8 @@
 #import "TGHeaderView.h"
 #import "TGPickerCell.h"
 #import "../TGPendant.h"
+#import "../TGPrefs.h"
+#import "../TGSound.h"
 
 static UIImage *picture(Class owner, NSString *name) {
     return [UIImage imageNamed:name inBundle:[NSBundle bundleForClass:owner] compatibleWithTraitCollection:nil];
@@ -116,6 +118,7 @@ static UILabel *makeLabel(NSString *text, UIFont *font, UIColor *color) {
 
 - (void)pull {
     [[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleRigid] impactOccurred];
+    if ([TGPrefs current].sound) TGPlayClick(1, NO);
     [UIView animateWithDuration:0.12 animations:^{
         self->_lamp.transform = CGAffineTransformMakeTranslation(0, 22);
     } completion:^(BOOL finished) {

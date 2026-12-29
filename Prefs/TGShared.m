@@ -2,3 +2,4 @@
 #import "../TGPendant.m"
 #import "../TGPrefs.m"
 #import "../TGLampView.m"
+#import "../TGSound.m"

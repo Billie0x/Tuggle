@@ -5,14 +5,14 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
-$res = "$root/Prefs/Resources"; $art = "$root/assets"
+$res = "$root/Prefs/Resources"; $art = "$root/assets"; $docs = "$root/docs"
 $tmp = Join-Path ([IO.Path]::GetTempPath()) 'tuggle-art'
-New-Item -ItemType Directory -Force $res, $art, $tmp | Out-Null
+New-Item -ItemType Directory -Force $res, $art, $docs, $tmp | Out-Null
 $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
 $page = ([Uri]"$PSScriptRoot/art.html").AbsoluteUri
 
-# Each view gets its own profile so all three can render at the same time.
-$views = @(@('sheet', '600,450', 3), @('icon', '1024,1024', 1), @('preview', '700,420', 2))
+# Each view gets its own profile so all of them can render at the same time.
+$views = @(@('sheet', '600,1350', 3), @('icon', '1024,1024', 1), @('gallery', '1000,840', 2), @('hero', '1200,420', 1))
 $jobs = foreach ($v in $views) {
     $out = "$tmp/$($v[0]).png"
     if (Test-Path $out) { Remove-Item $out }
@@ -34,7 +34,7 @@ function Save-Crop($image, [Drawing.Rectangle]$from, [int]$w, [int]$h, [string]$
 
 $sheet = [Drawing.Image]::FromFile("$tmp/sheet.png")
 $row = 0
-foreach ($design in 'classic', 'bulb', 'lantern', 'tassel', 'shade') {
+foreach ($design in 'classic', 'bulb', 'lantern', 'tassel', 'shade', 'moon', 'star', 'planet', 'ufo', 'jellyfish', 'crystal', 'potion', 'skull', 'oni', 'balloon') { # as in art.html
     $col = 0
     foreach ($part in 'mask', 'shade', 'lit') {
         Save-Crop $sheet ([Drawing.Rectangle]::new($col * 180, $row * 270, 180, 270)) 180 270 "$art/$design-$part.png"
@@ -68,4 +68,16 @@ if ($Avatar) { # zoomed in on the head and mask, so it still reads as a small ci
     Save-Crop $img ([Drawing.Rectangle]::new(100 * $s, 0, 1100 * $s, 1100 * $s)) 192 192 "$res/avatar.png"
     $img.Dispose()
 }
-"rendered; preview at $tmp/preview.png"
+# For the README. The moving one stays an SVG, taken from the page as Edge built it.
+Copy-Item "$tmp/gallery.png" "$docs/designs.png"
+Start-Process $edge -Wait -WindowStyle Hidden -RedirectStandardOutput "$tmp/hero.html" -ArgumentList '--headless', '--disable-gpu', '--no-first-run',
+    "--user-data-dir=`"$tmp\profile-hero`"", '--dump-dom', "$page`?view=hero"
+$dom = [IO.File]::ReadAllText("$tmp/hero.html")
+$from = $dom.IndexOf('<svg', $dom.IndexOf('<body')); $to = $dom.LastIndexOf('</svg>')
+if ($from -lt 0 -or $to -lt 0) { throw 'Edge did not return the moving picture' }
+[IO.File]::WriteAllText("$docs/hero.svg", $dom.Substring($from, $to + 6 - $from) + "`n")
+$face = [Drawing.Image]::FromFile("$res/avatar.png")
+$round = [Drawing.Bitmap]::new($face.Width, $face.Height); $g = [Drawing.Graphics]::FromImage($round); $g.SmoothingMode = 'AntiAlias'
+$brush = [Drawing.TextureBrush]::new($face); $g.FillEllipse($brush, 0, 0, $face.Width - 1, $face.Height - 1)
+$brush.Dispose(); $g.Dispose(); $round.Save("$docs/billie.png", [Drawing.Imaging.ImageFormat]::Png); $round.Dispose(); $face.Dispose()
+"rendered"

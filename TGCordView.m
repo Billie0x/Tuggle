@@ -1,5 +1,6 @@
 #import "TGCordView.h"
 #import "TGActions.h"
+#import "TGSound.h"
 
 static const CGFloat kTouch = 14;        // how far outside the lamp a touch still counts
 static const CGFloat kStill = 10;        // a hold may wobble by this much
@@ -21,7 +22,9 @@ static dispatch_time_t after(NSTimeInterval seconds) {
     CGPoint _grab;            // finger position relative to what it is dragging
     BOOL _secondPull, _moving;
     dispatch_block_t _pendingShort, _pendingHold;
-    NSUInteger _labelToken;
+    NSUInteger _labelToken, _checks;
+    NSTimer *_watch;
+    BOOL _silent;             // the phone is, or may be, in Silent Mode
 }
 
 - (instancetype)initWithFrame:(CGRect)frame {
@@ -80,6 +83,29 @@ static dispatch_time_t after(NSTimeInterval seconds) {
     });
 }
 
+- (void)setAwake:(BOOL)awake {
+    if (awake == _awake) return;
+    _awake = awake;
+    [_watch invalidate];
+    _watch = nil;
+    if (!awake) return;
+    __weak TGCordView *weakSelf = self;
+    _watch = [NSTimer timerWithTimeInterval:0.5 repeats:YES block:^(NSTimer *timer) {
+        TGCordView *me = weakSelf;
+        if (!me) [timer invalidate];
+        else [me checkSwitch];
+    }];
+    _watch.tolerance = 0.2;
+    [NSRunLoop.mainRunLoop addTimer:_watch forMode:NSRunLoopCommonModes];
+}
+
+- (void)checkSwitch {
+    if (self.hidden || !self.window || !_prefs.glow) return;
+    // These two have to ask another process, so ask less often.
+    BOOL slow = [_prefs.shortAction isEqual:@"dnd"] || [_prefs.shortAction isEqual:@"lowpower"];
+    if (++_checks % (slow ? 4 : 1) == 0) [self refreshGlow];
+}
+
 #pragma mark - Touches
 
 - (BOOL)pointInside:(CGPoint)p withEvent:(UIEvent *)event {
@@ -100,6 +126,9 @@ static dispatch_time_t after(NSTimeInterval seconds) {
             _grab = CGPointMake(_finger.x - self.tip.x, _finger.y - self.tip.y);
             TGRopeBeginDrag(&_rope);
             [_haptic prepare];
+            if (_prefs.sound && _prefs.soundInSilent) {
+                TGQueryState(@"silent", ^(TGState state) { self->_silent = state != TGStateOff; });
+            }
             [self start];
             if (_prefs.holdToMove) [self waitForHold];
             break;
@@ -170,6 +199,7 @@ static dispatch_time_t after(NSTimeInterval seconds) {
 - (void)stretch {
     int before = _rope.stage;
     int now = TGRopeDrag(&_rope, _finger.x - _grab.x, _finger.y - _grab.y);
+    if (now > before && _prefs.sound) TGPlayClick(now, _prefs.soundInSilent && _silent);
     if (now == before || !_prefs.haptics) return;
     [_haptic impactOccurredWithIntensity:now > before ? (now == 2 ? 1.0 : 0.75) : 0.4];
     [_haptic prepare];

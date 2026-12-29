@@ -22,6 +22,8 @@ static NSString *text(NSString *key, NSString *fallback) {
     p.showInNotificationCenter = flag(@"showInNC", NO);
     p.haptics = flag(@"haptics", YES);
     p.label = flag(@"label", YES);
+    p.sound = flag(@"sound", YES);
+    p.soundInSilent = flag(@"soundInSilent", NO);
     p.glow = flag(@"glow", YES);
     p.sway = flag(@"sway", YES);
     p.holdToMove = flag(@"holdToMove", YES);

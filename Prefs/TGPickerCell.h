@@ -6,7 +6,7 @@ extern NSNotificationName const TGStyleChanged;
 UIColor *TGAccent(void);
 NSString *TGStoredString(NSString *key, NSString *fallback);
 
-// A row of lamp designs to tap.
+// All the lamp designs, to tap.
 @interface TGDesignCell : PSTableCell
 @end
 

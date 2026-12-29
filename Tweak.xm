@@ -14,6 +14,7 @@
 static TGPrefs *prefs;
 static TGCordView *cord;
 static __weak CSCoverSheetViewController *sheet;
+static BOOL screenOff;
 
 static BOOL isLocked(void) {
     SBLockScreenManager *m = [%c(SBLockScreenManager) sharedInstance];
@@ -25,6 +26,7 @@ static void refresh(void) {
     CSCoverSheetViewController *vc = sheet;
     if (!vc.isViewLoaded) return;
     if (!prefs.enabled) {
+        cord.awake = NO;
         [cord removeFromSuperview];
         cord = nil;
         return;
@@ -42,6 +44,7 @@ static void refresh(void) {
     BOOL passcode = [vc respondsToSelector:@selector(isPasscodeLockVisible)] && [vc isPasscodeLockVisible];
     // The same screen doubles as Notification Center once the phone is unlocked.
     cord.hidden = passcode || !(isLocked() || prefs.showInNotificationCenter);
+    cord.awake = !screenOff;
     [cord refreshGlow];
 }
 
@@ -67,6 +70,7 @@ static void passcodeChanged(BOOL visible) {
 
 - (void)viewDidDisappear:(BOOL)animated {
     %orig;
+    cord.awake = NO;
     [cord pause];
 }
 
@@ -119,7 +123,9 @@ static void prefsChanged(CFNotificationCenterRef c, void *o, CFStringRef n, cons
         notify_register_dispatch("com.apple.springboard.hasBlankedScreen", &token, dispatch_get_main_queue(), ^(int t) {
             uint64_t blanked = 0;
             notify_get_state(t, &blanked);
-            if (blanked) {
+            screenOff = blanked != 0;
+            if (screenOff) {
+                cord.awake = NO;
                 [cord pause];
             } else if (sheet.viewIfLoaded.window) {
                 refresh();

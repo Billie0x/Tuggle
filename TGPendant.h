@@ -20,5 +20,7 @@ NSString *TGColorName(NSString *color);
 UIColor *TGPaint(NSString *color); // falls back to brass
 
 UIImage *TGPendantImage(NSString *design, NSString *color, BOOL lit);
+// Data that the Makefile stored in this binary.
+NSData *TGEmbedded(NSString *section);
 // A soft round light, clear at its edges.
 CAGradientLayer *TGGlowLayer(CGFloat diameter);

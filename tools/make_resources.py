@@ -48,7 +48,7 @@ SETTINGS = {"title": "Tuggle", "items": [
     group(),
     switch("enabled", "Enabled", True),
     group("Design"),
-    {"cell": "PSStaticTextCell", "cellClass": "TGDesignCell", "height": 142},
+    {"cell": "PSStaticTextCell", "cellClass": "TGDesignCell", "height": 352},
     {"cell": "PSStaticTextCell", "cellClass": "TGColorCell", "height": 60},
     group("Pulls", "Short: let go after the first click. Long: keep pulling until the second click. "
                    "With a double pull set, a short pull waits a moment before it acts. Move back up to cancel."),
@@ -61,6 +61,10 @@ SETTINGS = {"title": "Tuggle", "items": [
     switch("holdToMove", "Hold to Move", True),
     group("Hangs From"),
     choice("style", "Style", [("chain", "Ball Chain"), ("cord", "Cord")], "chain", "PSSegmentCell"),
+    group("Sound", "A click and a clack, in time with the two haptic clicks. It follows your ringer volume. "
+                   "In Silent Mode it follows your media volume instead."),
+    switch("sound", "Click Sound", True),
+    switch("soundInSilent", "Play in Silent Mode", False),
     group("Feel", "The lamp lights up while the short pull's switch is on."),
     switch("glow", "Light Up", True),
     switch("label", "Show Label", True),

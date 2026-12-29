@@ -17,6 +17,8 @@ static NSDictionary<NSString *, NSArray *> *rowIcons(void) {
         @"doubleAction": @[@"arrow.2.squarepath", UIColor.systemPurpleColor],
         @"placement": @[@"iphone", UIColor.systemBlueColor],
         @"holdToMove": @[@"hand.draw.fill", UIColor.systemGreenColor],
+        @"sound": @[@"speaker.wave.2.fill", UIColor.systemPinkColor],
+        @"soundInSilent": @[@"bell.slash.fill", UIColor.systemRedColor],
         @"glow": @[@"lightbulb.fill", UIColor.systemYellowColor],
         @"label": @[@"text.bubble.fill", UIColor.systemBlueColor],
         @"haptics": @[@"waveform", UIColor.systemPinkColor],

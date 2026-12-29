@@ -21,11 +21,23 @@ static void choose(NSString *key, NSString *value) {
     [NSNotificationCenter.defaultCenter postNotificationName:TGStyleChanged object:nil];
 }
 
-static UIStackView *addRow(PSTableCell *cell, NSArray<UIView *> *views, CGFloat spacing, CGFloat inset) {
+static UIStackView *stack(NSArray<UIView *> *views, UILayoutConstraintAxis axis, CGFloat spacing) {
+    UIStackView *s = [[UIStackView alloc] initWithArrangedSubviews:views];
+    s.axis = axis;
+    s.distribution = UIStackViewDistributionFillEqually;
+    s.spacing = spacing;
+    return s;
+}
+
+// Fills the cell with the views, five to a row.
+static void addGrid(PSTableCell *cell, NSArray<UIView *> *views, CGFloat spacing, CGFloat inset) {
     cell.selectionStyle = UITableViewCellSelectionStyleNone;
-    UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:views];
-    row.distribution = UIStackViewDistributionFillEqually;
-    row.spacing = spacing;
+    NSMutableArray *rows = [NSMutableArray new];
+    for (NSUInteger i = 0; i < views.count; i += 5) {
+        NSArray *some = [views subarrayWithRange:NSMakeRange(i, MIN(5, views.count - i))];
+        [rows addObject:stack(some, UILayoutConstraintAxisHorizontal, spacing)];
+    }
+    UIStackView *row = stack(rows, UILayoutConstraintAxisVertical, spacing);
     row.translatesAutoresizingMaskIntoConstraints = NO;
     [cell.contentView addSubview:row];
     [NSLayoutConstraint activateConstraints:@[
@@ -34,7 +46,6 @@ static UIStackView *addRow(PSTableCell *cell, NSArray<UIView *> *views, CGFloat 
         [row.topAnchor constraintEqualToAnchor:cell.contentView.topAnchor constant:inset],
         [row.bottomAnchor constraintEqualToAnchor:cell.contentView.bottomAnchor constant:-inset],
     ]];
-    return row;
 }
 
 #pragma mark - Designs
@@ -99,7 +110,7 @@ static UIStackView *addRow(PSTableCell *cell, NSArray<UIView *> *views, CGFloat 
         [tiles addObject:tile];
     }
     _tiles = tiles;
-    addRow(self, tiles, 8, 12);
+    addGrid(self, tiles, 8, 12);
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(refresh) name:TGStyleChanged object:nil];
     [self refresh];
     return self;
@@ -169,7 +180,7 @@ static UIStackView *addRow(PSTableCell *cell, NSArray<UIView *> *views, CGFloat 
         [dots addObject:dot];
     }
     _dots = dots;
-    addRow(self, dots, 0, 6);
+    addGrid(self, dots, 0, 6);
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(refresh) name:TGStyleChanged object:nil];
     [self refresh];
     return self;

@@ -8,7 +8,7 @@
 
 // A snapshot of the settings. Defaults must match Prefs/Resources/Root.plist.
 @interface TGPrefs : NSObject
-@property (nonatomic) BOOL enabled, showInNotificationCenter, chain, haptics, label, glow, sway, holdToMove;
+@property (nonatomic) BOOL enabled, showInNotificationCenter, chain, haptics, label, glow, sway, holdToMove, sound, soundInSilent;
 @property (nonatomic) CGFloat position; // across the screen: 0 = left, 1 = right
 @property (nonatomic) CGFloat length;   // of the cord, in points
 @property (nonatomic, copy) NSString *shortAction, *longAction, *doubleAction, *design, *color;

@@ -137,7 +137,9 @@ static const CGFloat kMaxHeight = 0.65; // the lamp's lowest point to hang from,
 }
 
 - (void)setLit:(BOOL)lit {
-    _picture.contents = (id)(lit ? _on : _off).CGImage; // fades by itself
+    CGImageRef image = (lit ? _on : _off).CGImage;
+    if (_picture.contents == (__bridge id)image) return;
+    _picture.contents = (__bridge id)image; // fades by itself
     _glow.opacity = lit ? 1 : 0;
 }
 

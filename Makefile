@@ -6,12 +6,13 @@ include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = Tuggle
 
-# Store the lamp artwork inside the binary. Read back in TGPendant.m.
-PARTS := $(foreach d,classic bulb lantern tassel shade,$(foreach p,mask shade lit,$(d)-$(p)))
-Tuggle_LDFLAGS = $(foreach a,$(PARTS),-Wl,-sectcreate,__TEXT,$(subst -,_,$(a)),assets/$(a).png)
-Tuggle_FILES = Tweak.xm TGCordView.m TGLampView.m TGActions.m TGPrefs.m TGPendant.m TGRope.c
+# Store the lamp artwork and sounds inside the binary. Read back in TGPendant.m.
+PARTS := $(foreach d,classic bulb lantern tassel shade moon star planet ufo jellyfish crystal potion skull oni balloon,$(foreach p,mask shade lit,$(d)-$(p)))
+Tuggle_LDFLAGS = $(foreach a,$(PARTS),-Wl,-sectcreate,__TEXT,$(subst -,_,$(a)),assets/$(a).png) \
+	$(foreach s,sound_1 sound_2,-Wl,-sectcreate,__TEXT,$(s),assets/$(s).wav)
+Tuggle_FILES = Tweak.xm TGCordView.m TGLampView.m TGActions.m TGPrefs.m TGPendant.m TGSound.m TGRope.c
 Tuggle_CFLAGS = -fobjc-arc
-Tuggle_FRAMEWORKS = UIKit QuartzCore
+Tuggle_FRAMEWORKS = UIKit QuartzCore AVFoundation AudioToolbox
 
 include $(THEOS_MAKE_PATH)/tweak.mk
 
