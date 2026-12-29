@@ -1,6 +1,6 @@
 #import "TGPickerCell.h"
-#import "../TGPendant.h"
-#import "../TGPrefs.h"
+#import "../src/TGPendant.h"
+#import "../src/TGPrefs.h"
 
 NSNotificationName const TGStyleChanged = @"TGStyleChanged";
 

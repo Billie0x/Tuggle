@@ -1,6 +1,6 @@
 #import <Preferences/PSViewController.h>
 #import "TGPickerCell.h"
-#import "../TGLampView.h"
+#import "../src/TGLampView.h"
 
 // Settings > Tuggle > Placement: a small live Lock Screen. Drag the lamp to where it should hang.
 @interface TGPlacementController : PSViewController

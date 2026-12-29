@@ -1,8 +1,8 @@
 #import "TGHeaderView.h"
 #import "TGPickerCell.h"
-#import "../TGPendant.h"
-#import "../TGPrefs.h"
-#import "../TGSound.h"
+#import "../src/TGPendant.h"
+#import "../src/TGPrefs.h"
+#import "../src/TGSound.h"
 
 static UIImage *picture(Class owner, NSString *name) {
     return [UIImage imageNamed:name inBundle:[NSBundle bundleForClass:owner] compatibleWithTraitCollection:nil];

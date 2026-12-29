@@ -1,5 +1,5 @@
 // Checks the cord physics on a normal computer. Run through build.sh.
-#include "../TGRope.h"
+#include "../src/TGRope.h"
 #include <math.h>
 #include <stdio.h>
 

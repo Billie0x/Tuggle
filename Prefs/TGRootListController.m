@@ -3,7 +3,7 @@
 #import <Preferences/PSControlTableCell.h>
 #import "TGHeaderView.h"
 #import "TGPickerCell.h"
-#import "../TGPrefs.h"
+#import "../src/TGPrefs.h"
 
 @interface TGRootListController : PSListController
 @end

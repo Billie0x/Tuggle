@@ -71,10 +71,10 @@ Packages built on Linux or Windows only work on A11 and older iPhones (iPhone X 
 
 | Where | What |
 |---|---|
-| `Tweak.xm` | Puts the lamp on the Lock Screen |
-| `TGCordView.m`, `TGLampView.m` | Touches, light and drawing |
-| `TGRope.c` | Cord physics, tested by `tests/rope_test.c` |
-| `TGActions.m` | Everything a pull can do |
+| `src/Tweak.xm` | Puts the lamp on the Lock Screen |
+| `src/TGCordView.m`, `src/TGLampView.m` | Touches, light and drawing |
+| `src/TGRope.c` | Cord physics, tested by `tests/rope_test.c` |
+| `src/TGActions.m` | Everything a pull can do |
 | `Prefs/` | The settings pages |
 | `tools/art/` | All the artwork, as code |
 

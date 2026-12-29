@@ -29,7 +29,7 @@ jobs:
 
       - name: Test the cord physics
         run: |
-          cc -O2 -Wall -o rope_test tuggle/tests/rope_test.c tuggle/TGRope.c -lm
+          cc -O2 -Wall -o rope_test tuggle/tests/rope_test.c tuggle/src/TGRope.c -lm
           ./rope_test
 
       - name: Install build tools

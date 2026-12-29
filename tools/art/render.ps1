@@ -46,7 +46,7 @@ $sheet.Dispose()
 
 $icon = [Drawing.Image]::FromFile("$tmp/icon.png")
 $all = [Drawing.Rectangle]::new(0, 0, 1024, 1024)
-Save-Crop $icon $all 512 512 "$root/icon.png"
+Save-Crop $icon $all 512 512 "$docs/icon.png"
 Save-Crop $icon $all 180 180 "$res/logo.png"
 # Settings draws list icons as they are, so these get rounded corners.
 foreach ($s in @(29, ''), @(58, '@2x'), @(87, '@3x')) {
