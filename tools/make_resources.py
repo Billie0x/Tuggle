@@ -50,6 +50,9 @@ SETTINGS = {"title": "Tuggle", "items": [
     group("Design"),
     {"cell": "PSStaticTextCell", "cellClass": "TGDesignCell", "height": 352},
     {"cell": "PSStaticTextCell", "cellClass": "TGColorCell", "height": 60},
+    group(footer="Make lamps from your own pictures, and save or share whole setups."),
+    {"cell": "PSLinkCell", "id": "myLamps", "label": "My Lamps", "detail": "TGLampsController"},
+    {"cell": "PSLinkCell", "id": "presets", "label": "Presets & Backup", "detail": "TGPresetsController"},
     group("Pulls", "Short: let go after the first click. Long: keep pulling until the second click. "
                    "With a double pull set, a short pull waits a moment before it acts. Move back up to cancel."),
     choice("shortAction", "Short Pull", ACTIONS, "flashlight"),

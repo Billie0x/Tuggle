@@ -45,6 +45,32 @@
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>Make lamps from your own pictures, and save or share whole setups.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkCell</string>
+			<key>id</key>
+			<string>myLamps</string>
+			<key>label</key>
+			<string>My Lamps</string>
+			<key>detail</key>
+			<string>TGLampsController</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkCell</string>
+			<key>id</key>
+			<string>presets</string>
+			<key>label</key>
+			<string>Presets &amp; Backup</string>
+			<key>detail</key>
+			<string>TGPresetsController</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
 			<key>label</key>
 			<string>Pulls</string>
 			<key>footerText</key>

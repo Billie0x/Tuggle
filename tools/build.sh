@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tests the physics and builds both packages into packages/. Run inside Ubuntu-24.04 (WSL).
+# Tests the physics and the picture cutter, and builds both packages into packages/. Run inside Ubuntu-24.04 (WSL).
 set -euo pipefail
 
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
@@ -20,19 +20,23 @@ build() { # one scheme, in its own copy so both can run at the same time
     make -C "$dir" package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME="$1" > "$dir.log" 2>&1
 }
 
-test_rope() {
+test_c() { # both checks, with memory errors caught where the compiler can
     local cc
     cc="$(command -v cc || command -v gcc || echo "$THEOS/toolchain/linux/host/bin/clang")"
-    "$cc" -O2 -Wall -o "$WORK/rope_test" "$SRC/tests/rope_test.c" "$SRC/src/TGRope.c" -lm > "$WORK/test.log" 2>&1 &&
-        "$WORK/rope_test" >> "$WORK/test.log" 2>&1
+    local safe="-fsanitize=address,undefined -fno-sanitize-recover"
+    echo 'int main(void){return 0;}' | "$cc" $safe -x c -o "$WORK/probe" - 2> /dev/null && "$WORK/probe" || { safe=""; echo "(no memory checks here)"; }
+    {
+        "$cc" -O1 -Wall $safe -o "$WORK/rope_test" "$SRC/tests/rope_test.c" "$SRC/src/TGRope.c" -lm && "$WORK/rope_test" &&
+        "$cc" -O1 -Wall $safe -o "$WORK/cutout_test" "$SRC/tests/cutout_test.c" "$SRC/Prefs/TGCutout.c" -lm && "$WORK/cutout_test"
+    } > "$WORK/test.log" 2>&1
 }
 
-test_rope & t=$!
+test_c & t=$!
 build rootless & a=$!
 build roothide & b=$!
 
 status=0
-wait $t && echo "physics tests: passed" || { status=1; echo "physics tests: FAILED"; cat "$WORK/test.log"; }
+wait $t && echo "tests: $(grep -c "^ok" "$WORK/test.log") passed" || { status=1; echo "tests: FAILED"; cat "$WORK/test.log"; }
 wait $a && echo "rootless: built" || { status=1; echo "rootless: FAILED"; tail -40 "$WORK/rootless.log"; }
 wait $b && echo "roothide: built" || { status=1; echo "roothide: FAILED"; tail -40 "$WORK/roothide.log"; }
 [ $status = 0 ] || exit 1

@@ -1,11 +1,7 @@
 ### New
-- **10 new lamps:** Moon, Star, Planet, UFO, Jellyfish, Crystal, Potion, Skull, Oni and Balloon. That makes 15.
-- **Pull-chain sound:** a click and a clack in time with the haptics. Turn it off, or let it play in Silent Mode, in Settings → Tuggle.
-- **Movable lamp:** hold the lamp on the Lock Screen to drag it, or use the live preview in Settings → Tuggle → Placement.
-
-### Fixed
-- The lamp now goes dark when you turn its switch off somewhere else, such as Control Center.
-- Text no longer shows behind the design and color pickers.
+- **Your own lamps:** turn any picture into a lamp in Settings → Tuggle → My Lamps. Remove a plain background, choose a shape and size, and hang it up. You can keep up to 20.
+- **Presets:** save your whole setup, then switch between setups in Settings → Tuggle → Presets & Backup.
+- **Import and export:** share one lamp, one preset or everything as a `.tuggle` file. Importing never removes your own lamps or presets, and your settings only change if you choose to use the file's setup.
 
 ### Which file?
 - **Rootless** jailbreak: `rootless.deb`

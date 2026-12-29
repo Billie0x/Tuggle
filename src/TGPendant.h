@@ -11,7 +11,7 @@ typedef struct {
 
 extern const CGSize TGPendantSize;
 
-NSArray<NSString *> *TGDesigns(void);
+NSArray<NSString *> *TGDesigns(void); // the built-in ones; TGLamps.h has the custom ones
 NSString *TGDesignName(NSString *design);
 TGPendantInfo TGPendantInfoFor(NSString *design);
 

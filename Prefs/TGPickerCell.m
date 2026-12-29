@@ -13,12 +13,16 @@ NSString *TGStoredString(NSString *key, NSString *fallback) {
     return [value isKindOfClass:NSString.class] ? value : fallback;
 }
 
-static void choose(NSString *key, NSString *value) {
-    CFPreferencesSetAppValue((__bridge CFStringRef)key, (__bridge CFStringRef)value, TG_DOMAIN);
+void TGSettingsChanged(void) {
     CFPreferencesAppSynchronize(TG_DOMAIN);
     CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), TG_CHANGED, NULL, NULL, YES);
-    [[UISelectionFeedbackGenerator new] selectionChanged];
     [NSNotificationCenter.defaultCenter postNotificationName:TGStyleChanged object:nil];
+}
+
+void TGChoose(NSString *key, NSString *value) {
+    CFPreferencesSetAppValue((__bridge CFStringRef)key, (__bridge CFStringRef)value, TG_DOMAIN);
+    [[UISelectionFeedbackGenerator new] selectionChanged];
+    TGSettingsChanged();
 }
 
 static UIStackView *stack(NSArray<UIView *> *views, UILayoutConstraintAxis axis, CGFloat spacing) {
@@ -116,7 +120,7 @@ static void addGrid(PSTableCell *cell, NSArray<UIView *> *views, CGFloat spacing
     return self;
 }
 
-- (void)tapped:(TGDesignTile *)tile { choose(@"design", tile.design); }
+- (void)tapped:(TGDesignTile *)tile { TGChoose(@"design", tile.design); }
 
 - (void)refresh {
     NSString *design = TGStoredString(@"design", @"bulb"), *color = TGStoredString(@"color", @"brass");
@@ -186,7 +190,7 @@ static void addGrid(PSTableCell *cell, NSArray<UIView *> *views, CGFloat spacing
     return self;
 }
 
-- (void)tapped:(TGColorDot *)dot { choose(@"color", dot.color); }
+- (void)tapped:(TGColorDot *)dot { TGChoose(@"color", dot.color); }
 
 - (void)refresh {
     NSString *color = TGStoredString(@"color", @"brass");

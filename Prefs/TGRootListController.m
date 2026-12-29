@@ -1,6 +1,7 @@
 #import <Preferences/PSListController.h>
 #import <Preferences/PSSpecifier.h>
 #import <Preferences/PSControlTableCell.h>
+#import "TGBackup.h"
 #import "TGHeaderView.h"
 #import "TGPickerCell.h"
 #import "../src/TGPrefs.h"
@@ -15,6 +16,8 @@ static NSDictionary<NSString *, NSArray *> *rowIcons(void) {
         @"shortAction": @[@"hand.tap.fill", UIColor.systemOrangeColor],
         @"longAction": @[@"arrow.down.to.line", UIColor.systemRedColor],
         @"doubleAction": @[@"arrow.2.squarepath", UIColor.systemPurpleColor],
+        @"myLamps": @[@"photo.fill", UIColor.systemPurpleColor],
+        @"presets": @[@"square.stack.fill", UIColor.systemOrangeColor],
         @"placement": @[@"iphone", UIColor.systemBlueColor],
         @"holdToMove": @[@"hand.draw.fill", UIColor.systemGreenColor],
         @"sound": @[@"speaker.wave.2.fill", UIColor.systemPinkColor],
@@ -53,6 +56,8 @@ static UIImage *iconTile(NSString *symbol, UIColor *color) {
     [super viewDidLoad];
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
     self.view.tintColor = TGAccent();
+    // A preset or an imported setup changes the rows here too.
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(reloadSpecifiers) name:TGSetupChanged object:nil];
     _header = [[TGHeaderView alloc] initWithFrame:CGRectMake(0, 0, 320, 244)];
     _credit = [[TGCreditView alloc] initWithFrame:CGRectMake(0, 0, 320, 96)];
 }
@@ -112,7 +117,7 @@ static UIImage *iconTile(NSString *symbol, UIColor *color) {
 
 - (void)resetSettings {
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Reset Tuggle?"
-        message:@"All Tuggle settings go back to how they were at first." preferredStyle:UIAlertControllerStyleAlert];
+        message:@"All Tuggle settings go back to how they were at first. Your own lamps and presets stay." preferredStyle:UIAlertControllerStyleAlert];
     [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     [alert addAction:[UIAlertAction actionWithTitle:@"Reset" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *a) {
         for (PSSpecifier *s in self.specifiers) {

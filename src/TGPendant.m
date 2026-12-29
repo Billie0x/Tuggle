@@ -1,4 +1,5 @@
 #import "TGPendant.h"
+#import "TGLamps.h"
 #import <dlfcn.h>
 #import <mach-o/getsect.h>
 #import <mach-o/loader.h>
@@ -20,6 +21,8 @@ NSString *TGColorName(NSString *color) {
 }
 
 TGPendantInfo TGPendantInfoFor(NSString *design) {
+    NSDictionary *lamp = TGLampWithID(design);
+    if (lamp) return TGLampInfo(lamp);
     if ([design isEqual:@"classic"]) return (TGPendantInfo){36, 21};
     if ([design isEqual:@"lantern"]) return (TGPendantInfo){87, 34};
     if ([design isEqual:@"tassel"]) return (TGPendantInfo){85, 36};
@@ -59,6 +62,8 @@ static UIImage *part(NSString *design, NSString *name) {
 }
 
 UIImage *TGPendantImage(NSString *design, NSString *color, BOOL lit) {
+    NSDictionary *lamp = TGLampWithID(design);
+    if (lamp) return TGLampImage(lamp, color, lit);
     if (![TGDesigns() containsObject:design]) design = @"bulb";
     UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat new];
     format.scale = 3;

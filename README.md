@@ -25,6 +25,8 @@
 
 Every lamp comes in Brass, Pearl, Crimson, Mint and Midnight, on a ball chain or a plain cord.
 
+**Or make your own.** Turn any picture into a lamp in **Settings → Tuggle → My Lamps**: remove a plain background, pick a shape and size, and it hangs, swings and lights up like the rest. Tuggle holds up to 20.
+
 ## What it does
 
 | | |
@@ -33,6 +35,8 @@ Every lamp comes in Brass, Pearl, Crimson, Mint and Midnight, on a ball chain or
 | 💡 **A light that tells the truth** | The lamp glows while the short pull's switch is on, even if you flip that switch somewhere else. |
 | 🔊 **Click, clack** | An optional pull-chain sound in time with the haptics, with its own choice for Silent Mode. |
 | 📍 **Hang it anywhere** | Hold the lamp to drag it, or place it on a live preview in Settings. |
+| 🖼️ **Your own lamps** | Made from your photos, drawings or logos. |
+| 📦 **Presets and backup** | Save whole setups, switch between them, and share a lamp, a preset or everything as one `.tuggle` file. |
 | 🎐 **Real cord physics** | It stretches, bounces, swings and settles, and stops drawing once it is still. |
 
 **Actions:** Flashlight · Do Not Disturb · Dark Mode · Low Power Mode · Rotation Lock · Silent Mode · Wi-Fi · Bluetooth · Airplane Mode · Night Shift · Play/Pause · Next Track · Previous Track · Screenshot · Lock · Respring
@@ -74,7 +78,10 @@ Packages built on Linux or Windows only work on A11 and older iPhones (iPhone X 
 | `src/TGCordView.m`, `src/TGLampView.m` | Touches, light and drawing |
 | `src/TGRope.c` | Cord physics, tested by `tests/rope_test.c` |
 | `src/TGActions.m` | Everything a pull can do |
+| `src/TGLamps.m` | Lamps made from pictures |
 | `Prefs/` | The settings pages |
+| `Prefs/TGCutout.c` | Removes plain backgrounds, tested by `tests/cutout_test.c` |
+| `Prefs/TGBackup.m` | Presets and `.tuggle` files |
 | `tools/art/` | All the artwork, as code |
 
 </details>

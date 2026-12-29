@@ -5,6 +5,8 @@ extern NSNotificationName const TGStyleChanged;
 
 UIColor *TGAccent(void);
 NSString *TGStoredString(NSString *key, NSString *fallback);
+void TGChoose(NSString *key, NSString *value); // saves it and shows it everywhere
+void TGSettingsChanged(void);                  // tells the Lock Screen and every preview
 
 // All the lamp designs, to tap.
 @interface TGDesignCell : PSTableCell
