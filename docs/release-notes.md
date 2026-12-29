@@ -1,4 +1,7 @@
-### New
+### Fixed
+- The Notification Center switch works again: off hides the lamp there, on shows it.
+
+### New in 1.5
 - **Any color:** pick any color for the lamp, and a separate one for the cord or chain. Auto keeps the cord the way it was.
 - **Easier to browse:** the 15 lamps are now one row to swipe through, in three groups: Classic, Sky and Fantasy.
 

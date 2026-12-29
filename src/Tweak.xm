@@ -21,6 +21,14 @@ static BOOL isLocked(void) {
     return [m respondsToSelector:@selector(isUILocked)] ? [m isUILocked] : YES;
 }
 
+// The Lock Screen doubles as Notification Center once the phone is unlocked. There, only the
+// setting counts: iOS may still call the passcode visible after it was used to unlock.
+static void updateHidden(void) {
+    CSCoverSheetViewController *vc = sheet;
+    if (!isLocked()) cord.hidden = !prefs.showInNotificationCenter;
+    else cord.hidden = [vc respondsToSelector:@selector(isPasscodeLockVisible)] && [vc isPasscodeLockVisible];
+}
+
 // Puts the cord on the Lock Screen, or takes it off, to match the settings and what is showing.
 static void refresh(void) {
     CSCoverSheetViewController *vc = sheet;
@@ -41,15 +49,13 @@ static void refresh(void) {
     } else {
         [vc.view bringSubviewToFront:cord];
     }
-    BOOL passcode = [vc respondsToSelector:@selector(isPasscodeLockVisible)] && [vc isPasscodeLockVisible];
-    // The same screen doubles as Notification Center once the phone is unlocked.
-    cord.hidden = passcode || !(isLocked() || prefs.showInNotificationCenter);
+    updateHidden();
     cord.awake = !screenOff;
     [cord refreshGlow];
 }
 
 static void passcodeChanged(BOOL visible) {
-    if (visible) cord.hidden = YES;
+    if (visible && isLocked()) cord.hidden = YES;
     else refresh();
 }
 
@@ -60,6 +66,12 @@ static void passcodeChanged(BOOL visible) {
     %orig;
     sheet = self;
     refresh();
+}
+
+// Also runs while the screen is being pulled down, so the lamp is right from the start.
+- (void)viewWillLayoutSubviews {
+    %orig;
+    if (self == sheet) updateHidden();
 }
 
 - (void)viewDidAppear:(BOOL)animated {
