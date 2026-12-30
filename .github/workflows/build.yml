@@ -23,12 +23,14 @@ jobs:
         with:
           path: tuggle
 
-      - name: Test the cord physics and picture cutter
+      - name: Test the cord physics, cord curve and picture cutter
         run: |
           cc -O2 -Wall -o rope_test tuggle/tests/rope_test.c tuggle/src/TGRope.c -lm
           ./rope_test
           cc -O2 -Wall -o cutout_test tuggle/tests/cutout_test.c tuggle/Prefs/TGCutout.c -lm
           ./cutout_test
+          cc -O2 -Wall -o curve_test tuggle/tests/curve_test.c tuggle/src/TGCurve.c -lm
+          ./curve_test
 
       - name: Install build tools
         run: brew install ldid-procursus dpkg make
@@ -94,5 +96,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$GITHUB_REF_NAME" = "v$(sed -n 's/^Version: //p' control)"
-          gh release create "$GITHUB_REF_NAME" debs/*.deb --verify-tag --prerelease \
-            --title "Tuggle ${GITHUB_REF_NAME#v} (beta)" --notes-file docs/release-notes.md
+          gh release create "$GITHUB_REF_NAME" debs/*.deb --verify-tag --latest \
+            --title "Tuggle ${GITHUB_REF_NAME#v}" --notes-file docs/release-notes.md

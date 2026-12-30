@@ -10,7 +10,7 @@ TWEAK_NAME = Tuggle
 PARTS := $(foreach d,classic bulb lantern tassel shade moon star planet ufo jellyfish crystal potion skull oni balloon,$(foreach p,mask shade lit,$(d)-$(p)))
 Tuggle_LDFLAGS = $(foreach a,$(PARTS),-Wl,-sectcreate,__TEXT,$(subst -,_,$(a)),assets/$(a).png) \
 	$(foreach s,sound_1 sound_2,-Wl,-sectcreate,__TEXT,$(s),assets/$(s).wav)
-Tuggle_FILES = src/Tweak.xm src/TGCordView.m src/TGLampView.m src/TGActions.m src/TGPrefs.m src/TGPendant.m src/TGLamps.m src/TGSound.m src/TGRope.c
+Tuggle_FILES = src/Tweak.xm src/TGCordView.m src/TGLampView.m src/TGCordLayer.m src/TGCurve.c src/TGActions.m src/TGPrefs.m src/TGPendant.m src/TGLamps.m src/TGSound.m src/TGRope.c
 Tuggle_CFLAGS = -fobjc-arc
 Tuggle_FRAMEWORKS = UIKit QuartzCore AVFoundation AudioToolbox
 

@@ -180,6 +180,7 @@ static void prefsChanged(CFNotificationCenterRef c, void *o, CFStringRef n, cons
             notify_get_state(t, &on);
             checkLock();
             displayOff = on == 0;
+            cord.still = displayOff || !cord.awake; // a moving lamp would use power on a dimmed screen
             updateHidden();
         });
     }

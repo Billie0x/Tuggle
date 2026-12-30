@@ -54,27 +54,15 @@
 			<key>label</key>
 			<string>Cord</string>
 			<key>footerText</key>
-			<string>Auto matches a ball chain to the lamp and keeps a plain cord white. Tap the rainbow circle to pick any color.</string>
+			<string>Auto gives each cord its own look: a ball chain matches the lamp, vines are green and fairy lights have many colors. Fairy lights shine while the lamp is on. Tap the rainbow circle to pick any color.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
-			<string>PSSegmentCell</string>
-			<key>key</key>
-			<string>style</string>
-			<key>label</key>
-			<string>Style</string>
-			<key>default</key>
-			<string>chain</string>
-			<key>validValues</key>
-			<array>
-				<string>chain</string>
-				<string>cord</string>
-			</array>
-			<key>validTitles</key>
-			<array>
-				<string>Ball Chain</string>
-				<string>Cord</string>
-			</array>
+			<string>PSStaticTextCell</string>
+			<key>cellClass</key>
+			<string>TGCordStyleCell</string>
+			<key>height</key>
+			<integer>132</integer>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -88,7 +76,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Make lamps from your own pictures, and save or share whole setups.</string>
+			<string>Make lamps from your own pictures and GIFs, and save or share whole setups.</string>
 		</dict>
 		<dict>
 			<key>cell</key>

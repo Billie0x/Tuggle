@@ -27,7 +27,8 @@ test_c() { # both checks, with memory errors caught where the compiler can
     echo 'int main(void){return 0;}' | "$cc" $safe -x c -o "$WORK/probe" - 2> /dev/null && "$WORK/probe" || { safe=""; echo "(no memory checks here)"; }
     {
         "$cc" -O1 -Wall $safe -o "$WORK/rope_test" "$SRC/tests/rope_test.c" "$SRC/src/TGRope.c" -lm && "$WORK/rope_test" &&
-        "$cc" -O1 -Wall $safe -o "$WORK/cutout_test" "$SRC/tests/cutout_test.c" "$SRC/Prefs/TGCutout.c" -lm && "$WORK/cutout_test"
+        "$cc" -O1 -Wall $safe -o "$WORK/cutout_test" "$SRC/tests/cutout_test.c" "$SRC/Prefs/TGCutout.c" -lm && "$WORK/cutout_test" &&
+        "$cc" -O1 -Wall $safe -o "$WORK/curve_test" "$SRC/tests/curve_test.c" "$SRC/src/TGCurve.c" -lm && "$WORK/curve_test"
     } > "$WORK/test.log" 2>&1
 }
 

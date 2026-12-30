@@ -2,6 +2,7 @@
 #import "TGPickerCell.h"
 #import "TGPicture.h"
 #import "TGTableController.h"
+#import "../src/TGCordLayer.h"
 #import "../src/TGLamps.h"
 #import "../src/TGPrefs.h"
 
@@ -49,6 +50,7 @@ static NSDictionary *checkedSetup(NSDictionary *from) {
     setup[@"design"] = custom || [TGDesigns() containsObject:design ?: @""] ? design : @"bulb";
     setup[@"color"] = TGIsColor(from[@"color"]) ? from[@"color"] : @"brass";
     setup[@"cordColor"] = TGIsColor(from[@"cordColor"]) ? from[@"cordColor"] : @"auto";
+    setup[@"style"] = [TGCords() containsObject:from[@"style"] ?: @""] ? from[@"style"] : @"chain";
     setup[@"position"] = number(from[@"position"], 0, 1, TG_DEFAULT_POSITION);
     setup[@"length"] = number(from[@"length"], 40, 1000, TG_DEFAULT_LENGTH);
     return setup;
@@ -63,6 +65,7 @@ NSDictionary *TGCurrentSetup(void) {
     now[@"design"] = prefs.design;
     now[@"color"] = prefs.color;
     now[@"cordColor"] = prefs.cordColor;
+    now[@"style"] = prefs.style;
     now[@"position"] = @(prefs.position);
     now[@"length"] = @(prefs.length);
     return checkedSetup(now);
@@ -148,7 +151,8 @@ static NSDictionary *redrawnLamp(id candidate) {
     UIImage *picture = lamp ? TGLoadPicture(lamp[@"png"], 240) : nil;
     if (!picture) return nil;
     CGFloat points = MAX(picture.size.width / TGLampPictureSize.width, picture.size.height / TGLampPictureSize.height) / 3;
-    NSMutableDictionary *clean = [TGMakeLampPicture(picture, 0, TGShapeOriginal, MIN(points, 1)) mutableCopy];
+    NSArray *frames = lamp[@"strip"] ? TGSplitStrip(lamp[@"strip"], [lamp[@"hooks"] count]) : nil;
+    NSMutableDictionary *clean = [TGMakeLampPicture(frames ?: @[picture], frames ? [lamp[@"seconds"] doubleValue] : 0, 0, TGShapeOriginal, MIN(points, 1)) mutableCopy];
     clean[@"id"] = lamp[@"id"];
     clean[@"name"] = lamp[@"name"];
     return TGCheckedLamp(clean);
@@ -194,7 +198,7 @@ static NSString *full(NSString *what, NSUInteger have, NSUInteger more, NSUInteg
 
 NSString *TGAddFile(NSDictionary *contents) {
     NSMutableArray *lamps = [TGLamps() mutableCopy], *presets = [TGPresets() mutableCopy];
-    NSUInteger lampsBefore = lamps.count, presetsBefore = presets.count;
+    NSUInteger lampsBefore = lamps.count, presetsBefore = presets.count, movingBefore = TGCountMoving(lamps);
     // An id is only ever given to one lamp, so the same id means it is already here.
     NSMutableSet *ids = [NSMutableSet setWithArray:[lamps valueForKey:@"id"]];
     for (NSDictionary *lamp in contents[@"lamps"]) {
@@ -212,6 +216,7 @@ NSString *TGAddFile(NSDictionary *contents) {
         [presets addObject:renamed];
     }
     if (lamps.count > TGMaxLamps) return full(@"lamps", lampsBefore, lamps.count - lampsBefore, TGMaxLamps);
+    if (TGCountMoving(lamps) > TGMaxMoving) return full(@"moving lamps", movingBefore, TGCountMoving(lamps) - movingBefore, TGMaxMoving);
     if (presets.count > TGMaxPresets) return full(@"presets", presetsBefore, presets.count - presetsBefore, TGMaxPresets);
     TGStoreLamps(lamps);
     TGStorePresets(presets);

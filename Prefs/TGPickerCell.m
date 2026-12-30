@@ -1,4 +1,5 @@
 #import "TGPickerCell.h"
+#import "../src/TGCordLayer.h"
 #import "../src/TGPendant.h"
 #import "../src/TGPrefs.h"
 
@@ -185,6 +186,119 @@ static const CGFloat kTileWidth = 92, kTileGap = 8, kGroupGap = 22, kInset = 14;
 
 @end
 
+#pragma mark - Cords
+
+@interface TGCordTile : UIControl
+@property (nonatomic, copy) NSString *style;
+@end
+
+@implementation TGCordTile {
+    TGCordLayer *_cord;
+    UILabel *_name;
+}
+
+- (instancetype)initWithCord:(NSString *)style {
+    if (!(self = [super initWithFrame:CGRectZero])) return nil;
+    _style = style;
+    self.clipsToBounds = YES;
+    self.layer.cornerRadius = 14;
+    self.layer.cornerCurve = kCACornerCurveContinuous;
+    self.layer.borderWidth = 2;
+    _cord = [TGCordLayer layer];
+    [self.layer addSublayer:_cord];
+    _name = [UILabel new];
+    _name.text = TGCordName(style);
+    _name.textAlignment = NSTextAlignmentCenter;
+    _name.adjustsFontSizeToFitWidth = YES;
+    _name.minimumScaleFactor = 0.7;
+    [self addSubview:_name];
+    self.isAccessibilityElement = YES;
+    self.accessibilityLabel = _name.text;
+    return self;
+}
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    CGFloat w = self.bounds.size.width, h = self.bounds.size.height;
+    _name.frame = CGRectMake(3, h - 25, w - 6, 18);
+    TGSpot bend[8];
+    for (int i = 0; i < 8; i++) bend[i] = (TGSpot){w / 2 + 5 * sin(i * 0.9), -6 + i * (h - 28) / 7};
+    [_cord drawAlong:bend count:8 rest:h - 28];
+}
+
+- (void)showSelected:(BOOL)selected {
+    self.selected = selected;
+    [_cord useStyle:_style cordColor:TGStoredString(@"cordColor", @"auto") lampColor:TGStoredString(@"color", @"brass")];
+    [_cord setLit:YES];
+    [self setNeedsLayout];
+    _name.font = [UIFont systemFontOfSize:12 weight:selected ? UIFontWeightSemibold : UIFontWeightRegular];
+    _name.textColor = selected ? TGAccent() : UIColor.secondaryLabelColor;
+    self.backgroundColor = selected ? [TGAccent() colorWithAlphaComponent:0.12] : UIColor.tertiarySystemFillColor;
+    self.layer.borderColor = (selected ? TGAccent() : UIColor.clearColor).CGColor;
+    self.accessibilityTraits = UIAccessibilityTraitButton | (selected ? UIAccessibilityTraitSelected : 0);
+}
+
+@end
+
+@implementation TGCordStyleCell {
+    TGSwipeView *_swipe;
+    NSArray<TGCordTile *> *_tiles;
+    NSString *_shown; // the style that was last scrolled to
+}
+
+- (instancetype)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(NSString *)identifier specifier:(PSSpecifier *)specifier {
+    if (!(self = [super initWithStyle:style reuseIdentifier:identifier specifier:specifier])) return nil;
+    self.selectionStyle = UITableViewCellSelectionStyleNone;
+    _swipe = [TGSwipeView new];
+    _swipe.showsHorizontalScrollIndicator = NO;
+    _swipe.alwaysBounceHorizontal = YES;
+    _swipe.scrollsToTop = NO;
+    [self.contentView addSubview:_swipe];
+    NSMutableArray *tiles = [NSMutableArray new];
+    CGFloat x = kInset;
+    for (NSString *cord in TGCords()) {
+        TGCordTile *tile = [[TGCordTile alloc] initWithCord:cord];
+        tile.frame = CGRectMake(x, 0, 80, 104);
+        [tile addTarget:self action:@selector(tapped:) forControlEvents:UIControlEventTouchUpInside];
+        [_swipe addSubview:tile];
+        [tiles addObject:tile];
+        x += 80 + kTileGap;
+    }
+    _tiles = tiles;
+    _swipe.contentSize = CGSizeMake(x - kTileGap + kInset, 104);
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(refresh) name:TGStyleChanged object:nil];
+    [self refresh];
+    return self;
+}
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    _swipe.frame = CGRectMake(0, 14, self.contentView.bounds.size.width, 104);
+    [self scrollToChosen:NO];
+}
+
+- (void)tapped:(TGCordTile *)tile { TGChoose(@"style", tile.style); }
+
+- (void)refresh {
+    NSString *style = TGStoredString(@"style", @"chain");
+    for (TGCordTile *tile in _tiles) [tile showSelected:[tile.style isEqual:style]];
+    [self scrollToChosen:YES];
+}
+
+- (void)scrollToChosen:(BOOL)animated {
+    NSString *style = TGStoredString(@"style", @"chain");
+    CGFloat w = _swipe.bounds.size.width;
+    if (w <= 0 || [style isEqual:_shown]) return;
+    _shown = style;
+    for (TGCordTile *tile in _tiles) {
+        if (![tile.style isEqual:style]) continue;
+        CGFloat end = MAX(_swipe.contentSize.width - w, 0);
+        [_swipe setContentOffset:CGPointMake(MIN(MAX(CGRectGetMidX(tile.frame) - w / 2, 0), end), 0) animated:animated];
+    }
+}
+
+@end
+
 #pragma mark - Colors
 
 static NSString *const kAuto = @"auto", *const kAny = @"any"; // the two dots that aren't one fixed color
@@ -330,6 +444,6 @@ static NSString *const kAuto = @"auto", *const kAny = @"any"; // the two dots th
 - (NSString *)tg_fallback { return kAuto; }
 - (NSArray<NSString *> *)tg_choices { return [@[kAuto] arrayByAddingObjectsFromArray:super.tg_choices]; }
 - (UIColor *)tg_paint {
-    return TGCordPaint(TGStoredString(@"cordColor", kAuto), TGStoredString(@"color", @"brass"), ![TGStoredString(@"style", @"chain") isEqual:@"cord"]);
+    return TGCordPaint(TGStoredString(@"cordColor", kAuto), TGStoredString(@"color", @"brass"), TGStoredString(@"style", @"chain"));
 }
 @end

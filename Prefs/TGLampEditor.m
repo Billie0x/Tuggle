@@ -2,6 +2,7 @@
 #import "TGPickerCell.h"
 #import "TGPicture.h"
 #import "TGTableController.h"
+#import "../src/TGCordLayer.h"
 #import "../src/TGLamps.h"
 
 static const CGFloat kZoom = 1.8; // of the preview
@@ -10,24 +11,29 @@ static const CGFloat kZoom = 1.8; // of the preview
 @end
 
 @implementation TGLampEditor {
-    UIImage *_picture;
+    NSArray<UIImage *> *_frames;
+    double _seconds;
+    BOOL _busy, _again; // making the lamp, and whether to do it over because something changed meanwhile
     void (^_done)(NSDictionary *);
+    TGPendantArt *_on, *_off;
     NSDictionary *_lamp; // as it looks now; nil if nothing is left of the picture
     NSString *_identifier, *_color;
     BOOL _lit;
 
     UIControl *_stage;
-    CALayer *_chain, *_glow;
-    UIImageView *_preview;
+    TGCordLayer *_chain;
+    CALayer *_glow;
+    UIView *_preview;
     UILabel *_problem;
     UITextField *_name;
     UISegmentedControl *_shape;
     UISlider *_cut, *_size;
 }
 
-- (instancetype)initWithPicture:(UIImage *)picture done:(void (^)(NSDictionary *))done {
+- (instancetype)initWithFrames:(NSArray<UIImage *> *)frames seconds:(double)seconds done:(void (^)(NSDictionary *))done {
     if (!(self = [super initWithNibName:nil bundle:nil])) return nil;
-    _picture = picture;
+    _frames = frames;
+    _seconds = seconds;
     _done = done;
     _identifier = [@"custom-" stringByAppendingString:NSUUID.UUID.UUIDString];
     _color = TGStoredString(@"color", @"brass");
@@ -75,14 +81,16 @@ static UILabel *caption(NSString *text) {
     [_stage addTarget:self action:@selector(toggle) forControlEvents:UIControlEventTouchUpInside];
     _glow = TGGlowLayer(300);
     [_stage.layer addSublayer:_glow];
-    _chain = [CALayer layer];
-    _chain.backgroundColor = TGCordPaint(TGStoredString(@"cordColor", @"auto"), _color, ![TGStoredString(@"style", @"chain") isEqual:@"cord"]).CGColor;
+    _chain = [TGCordLayer layer];
+    [_chain useStyle:TGStoredString(@"style", @"chain") cordColor:TGStoredString(@"cordColor", @"auto") lampColor:_color];
     [_stage.layer addSublayer:_chain];
-    _preview = [UIImageView new];
+    _preview = [UIView new];
+    _preview.userInteractionEnabled = NO;
     [_stage addSubview:_preview];
     _problem = caption(@"Nothing is left of the picture. Move Remove Background down.");
     _problem.textColor = UIColor.whiteColor;
     _problem.textAlignment = NSTextAlignmentCenter;
+    _problem.hidden = YES;
     [_stage addSubview:_problem];
     [_stage.heightAnchor constraintEqualToConstant:240].active = YES;
 
@@ -100,7 +108,7 @@ static UILabel *caption(NSString *text) {
     _cut = [self sliderFrom:0 to:1 at:0 label:@"Remove Background"];
     _size = [self sliderFrom:0.5 to:1 at:1 label:@"Size"];
 
-    UILabel *tip = caption(@"Tap the lamp to see it on and off.");
+    UILabel *tip = caption(_frames.count > 1 ? @"Tap the lamp to see it on and off. A long GIF loops its first 3 seconds." : @"Tap the lamp to see it on and off.");
     tip.textAlignment = NSTextAlignmentCenter;
     UILabel *cutTip = caption(@"Best for drawings and logos on one plain color. Leave it at zero if the background is already clear.");
     cutTip.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
@@ -130,26 +138,55 @@ static UILabel *caption(NSString *text) {
     CGFloat mid = _stage.bounds.size.width / 2, top = 46;
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
-    _chain.frame = CGRectMake(mid - 1.5, 0, 3, top + 2);
+    [_chain drawFrom:CGPointMake(mid, -6) to:CGPointMake(mid, top + 2)];
     _glow.position = CGPointMake(mid, top + (_lamp ? TGLampInfo(_lamp).lightY : 45) * kZoom);
     [CATransaction commit];
     _preview.frame = CGRectMake(mid - TGPendantSize.width * kZoom / 2, top, TGPendantSize.width * kZoom, TGPendantSize.height * kZoom);
     _problem.frame = CGRectInset(_stage.bounds, 24, 24);
 }
 
+// Many frames take a moment, so this works in the background and always ends with the latest choices.
 - (void)update {
-    NSMutableDictionary *lamp = [TGMakeLampPicture(_picture, _cut.value, _shape.selectedSegmentIndex, _size.value) mutableCopy];
-    lamp[@"id"] = _identifier;
-    lamp[@"name"] = @"My Lamp"; // the real one is read when saving
-    _lamp = TGCheckedLamp(lamp);
-    self.navigationItem.rightBarButtonItem.enabled = _lamp != nil;
+    self.navigationItem.rightBarButtonItem.enabled = NO;
+    if (_busy) {
+        _again = YES;
+        return;
+    }
+    _busy = YES;
+    NSArray *frames = _frames;
+    NSString *identifier = _identifier, *color = _color;
+    double seconds = _seconds, remove = _cut.value, size = _size.value;
+    TGShape shape = _shape.selectedSegmentIndex;
+    __weak TGLampEditor *weakSelf = self;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSMutableDictionary *made = [TGMakeLampPicture(frames, seconds, remove, shape, size) mutableCopy];
+        made[@"id"] = identifier;
+        made[@"name"] = @"My Lamp"; // the real one is read when saving
+        NSDictionary *lamp = TGCheckedLamp(made);
+        TGPendantArt *on = lamp ? TGLampArt(lamp, color, YES) : nil, *off = lamp ? TGLampArt(lamp, color, NO) : nil;
+        dispatch_async(dispatch_get_main_queue(), ^{ [weakSelf finish:lamp on:on off:off]; });
+    });
+}
+
+- (void)finish:(NSDictionary *)lamp on:(TGPendantArt *)on off:(TGPendantArt *)off {
+    _lamp = lamp;
+    _on = on;
+    _off = off;
+    _busy = NO;
     [self show];
     [self.view setNeedsLayout];
+    self.navigationItem.rightBarButtonItem.enabled = lamp && !_again;
+    if (!_again) return;
+    _again = NO;
+    [self update];
 }
 
 - (void)show {
-    _preview.image = _lamp ? TGLampImage(_lamp, _color, _lit) : nil;
+    TGPendantArt *art = _lit ? _on : _off;
+    if (art) [art showOn:_preview.layer moving:YES];
+    _preview.hidden = !art;
     _glow.opacity = _lit && _lamp ? 1 : 0;
+    [_chain setLit:_lit];
     _problem.hidden = _lamp != nil;
 }
 

@@ -78,9 +78,11 @@ UIColor *TGPaint(NSString *color) {
     return [UIColor colorWithRed:(hex >> 16 & 255) / 255.0 green:(hex >> 8 & 255) / 255.0 blue:(hex & 255) / 255.0 alpha:1];
 }
 
-UIColor *TGCordPaint(NSString *cordColor, NSString *lampColor, BOOL chain) {
+UIColor *TGCordPaint(NSString *cordColor, NSString *lampColor, NSString *style) {
     if (TGIsColor(cordColor)) return TGPaint(cordColor);
-    return chain ? TGPaint(lampColor) : [UIColor colorWithWhite:0.95 alpha:1];
+    if ([style isEqual:@"cord"]) return [UIColor colorWithWhite:0.95 alpha:1];
+    NSString *own = @{@"rope": @"#CFA873", @"gold": @"#EDBE4F", @"vine": @"#4FA653", @"lights": @"#FFC94D"}[style ?: @""];
+    return TGPaint(own ?: lampColor);
 }
 
 NSData *TGEmbedded(NSString *section) {
@@ -110,6 +112,49 @@ UIImage *TGPendantImage(NSString *design, NSString *color, BOOL lit) {
         [part(design, @"shade") drawInRect:r];
         if (lit) [part(design, @"lit") drawInRect:r];
     }];
+}
+
+@implementation TGPendantArt
+
+- (void)showOn:(CALayer *)layer moving:(BOOL)moving {
+    if (layer.contents != (__bridge id)_image.CGImage) layer.contents = (__bridge id)_image.CGImage; // fades by itself
+    NSUInteger n = MAX(_frames, 1);
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    layer.contentsRect = CGRectMake(0, 0, 1, 1.0 / n);
+    [CATransaction commit];
+    static NSString *const key = @"TGFrames";
+    if (!moving || n < 2 || UIAccessibilityIsReduceMotionEnabled()) {
+        [layer removeAnimationForKey:key];
+        return;
+    }
+    CAKeyframeAnimation *now = (CAKeyframeAnimation *)[layer animationForKey:key];
+    if (now.duration == _seconds && now.values.count == n) return; // keeps its rhythm when only the light changes
+    NSMutableArray *rects = [NSMutableArray new], *times = [NSMutableArray new];
+    for (NSUInteger i = 0; i < n; i++) {
+        [rects addObject:@(CGRectMake(0, (double)i / n, 1, 1.0 / n))];
+        [times addObject:@((double)i / n)];
+    }
+    [times addObject:@1];
+    CAKeyframeAnimation *play = [CAKeyframeAnimation animationWithKeyPath:@"contentsRect"];
+    play.values = rects;
+    play.keyTimes = times;
+    play.calculationMode = kCAAnimationDiscrete;
+    play.duration = _seconds;
+    play.repeatCount = HUGE_VALF;
+    play.removedOnCompletion = NO; // or it would stop when the app goes to the background
+    [layer addAnimation:play forKey:key];
+}
+
+@end
+
+TGPendantArt *TGPendantArtFor(NSString *design, NSString *color, BOOL lit) {
+    NSDictionary *lamp = TGLampWithID(design);
+    if (lamp) return TGLampArt(lamp, color, lit);
+    TGPendantArt *art = [TGPendantArt new];
+    art.image = TGPendantImage(design, color, lit);
+    art.frames = 1;
+    return art;
 }
 
 CAGradientLayer *TGGlowLayer(CGFloat diameter) {

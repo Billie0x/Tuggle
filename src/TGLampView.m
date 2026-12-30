@@ -1,4 +1,5 @@
 #import "TGLampView.h"
+#import "TGCordLayer.h"
 
 static const CGFloat kInset = 40;     // the closest the cord gets to the side of the screen
 static const CGFloat kTop = -4;       // the cord starts just above the screen
@@ -7,9 +8,10 @@ static const CGFloat kMaxHeight = 0.65; // the lamp's lowest point to hang from,
 
 @implementation TGLampView {
     CADisplayLink *_link;
-    CAShapeLayer *_cordEdge, *_cord;
+    TGCordLayer *_cord;
     CALayer *_pendant, *_picture, *_glow;
-    UIImage *_off, *_on;
+    TGPendantArt *_off, *_on;
+    BOOL _lit;
     CGFloat _tilt; // of the lamp, in radians
     CGSize _hungIn;
 }
@@ -18,14 +20,8 @@ static const CGFloat kMaxHeight = 0.65; // the lamp's lowest point to hang from,
     if (!(self = [super initWithFrame:frame])) return nil;
     self.backgroundColor = UIColor.clearColor;
 
-    _cordEdge = [CAShapeLayer layer];
-    _cord = [CAShapeLayer layer];
-    for (CAShapeLayer *l in @[_cordEdge, _cord]) {
-        l.fillColor = nil;
-        l.lineCap = kCALineCapRound;
-        l.lineJoin = kCALineJoinRound;
-        [self.layer addSublayer:l];
-    }
+    _cord = [TGCordLayer layer];
+    [self.layer addSublayer:_cord];
 
     // The lamp swings around the point where it meets the cord.
     _pendant = [CALayer layer];
@@ -45,28 +41,15 @@ static const CGFloat kMaxHeight = 0.65; // the lamp's lowest point to hang from,
 - (void)applyPrefs:(TGPrefs *)prefs {
     _prefs = prefs;
     _info = TGPendantInfoFor(prefs.design);
-    _off = TGPendantImage(prefs.design, prefs.color, NO);
-    _on = TGPendantImage(prefs.design, prefs.color, YES);
+    _off = TGPendantArtFor(prefs.design, prefs.color, NO);
+    _on = TGPendantArtFor(prefs.design, prefs.color, YES);
+    [_cord useStyle:prefs.style cordColor:prefs.cordColor lampColor:prefs.color];
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
     _glow.position = CGPointMake(TGPendantSize.width / 2, _info.lightY);
     [CATransaction commit];
     [self setLit:NO];
 
-    UIColor *paint = TGCordPaint(prefs.cordColor, prefs.color, prefs.chain);
-    if (prefs.chain) {
-        // Zero-length dashes with round ends draw as a row of little balls.
-        _cordEdge.lineWidth = 1.2;
-        _cordEdge.strokeColor = [paint colorWithAlphaComponent:0.6].CGColor;
-        _cord.lineWidth = 4.4;
-        _cord.lineDashPattern = @[@0.01, @6];
-    } else {
-        _cordEdge.lineWidth = 3.6;
-        _cordEdge.strokeColor = [UIColor colorWithWhite:0 alpha:0.28].CGColor;
-        _cord.lineWidth = 2.2;
-        _cord.lineDashPattern = nil;
-    }
-    _cord.strokeColor = paint.CGColor;
     [self hang];
 }
 
@@ -117,29 +100,32 @@ static const CGFloat kMaxHeight = 0.65; // the lamp's lowest point to hang from,
 #pragma mark - Drawing
 
 - (void)draw {
-    UIBezierPath *path = [UIBezierPath bezierPath];
-    TGNode *n = _rope.nodes;
-    [path moveToPoint:CGPointMake(n[0].x, n[0].y)];
-    for (int i = 1; i < TG_ROPE_NODES - 1; i++) {
-        CGPoint mid = CGPointMake((n[i].x + n[i + 1].x) / 2, (n[i].y + n[i + 1].y) / 2);
-        [path addQuadCurveToPoint:mid controlPoint:CGPointMake(n[i].x, n[i].y)];
-    }
-    [path addLineToPoint:self.tip];
+    TGSpot spots[TG_ROPE_NODES];
+    for (int i = 0; i < TG_ROPE_NODES; i++) spots[i] = (TGSpot){_rope.nodes[i].x, _rope.nodes[i].y};
+    [_cord drawAlong:spots count:TG_ROPE_NODES rest:_rope.restLength];
 
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
-    _cordEdge.path = path.CGPath;
-    _cord.path = path.CGPath;
     _pendant.position = self.tip;
     _pendant.affineTransform = CGAffineTransformMakeRotation(_tilt);
     [CATransaction commit];
 }
 
 - (void)setLit:(BOOL)lit {
-    CGImageRef image = (lit ? _on : _off).CGImage;
-    if (_picture.contents == (__bridge id)image) return;
-    _picture.contents = (__bridge id)image; // fades by itself
+    _lit = lit;
     _glow.opacity = lit ? 1 : 0;
+    [_cord setLit:lit];
+    [self showPicture];
+}
+
+- (void)showPicture {
+    [(_lit ? _on : _off) showOn:_picture moving:!_still && self.window];
+}
+
+- (void)setStill:(BOOL)still {
+    if (still == _still) return;
+    _still = still;
+    [self showPicture];
 }
 
 - (void)nudge:(CGFloat)velocity {
@@ -173,6 +159,7 @@ static const CGFloat kMaxHeight = 0.65; // the lamp's lowest point to hang from,
 - (void)didMoveToWindow {
     [super didMoveToWindow];
     if (!self.window) [self pause];
+    [self showPicture];
 }
 
 @end

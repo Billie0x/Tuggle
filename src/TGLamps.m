@@ -1,7 +1,8 @@
 #import "TGLamps.h"
 #import "TGPrefs.h"
 
-const NSUInteger TGMaxLamps = 20;
+const NSUInteger TGMaxLamps = 20, TGMaxMoving = 5;
+const NSUInteger TGMaxFrames = 30, TGMaxStripBytes = 600 * 1024;
 const CGSize TGLampPictureSize = {60, 80};
 
 static const CGFloat kRing = 8; // room above the picture for the ring that joins it to the cord
@@ -20,7 +21,22 @@ NSDictionary *TGCheckedLamp(id lamp) {
     if (![name isKindOfClass:NSString.class] || !name.length || name.length > 60) return nil;
     if (![png isKindOfClass:NSData.class] || !png.length || png.length > kMaxBytes) return nil;
     if (![hook isKindOfClass:NSNumber.class] || !isfinite(hook.doubleValue)) return nil;
-    return @{@"id": identifier, @"name": name, @"png": png, @"hook": hook};
+    NSMutableDictionary *good = [@{@"id": identifier, @"name": name, @"png": png, @"hook": hook} mutableCopy];
+    NSData *strip = lamp[@"strip"];
+    NSArray *hooks = lamp[@"hooks"];
+    NSNumber *seconds = lamp[@"seconds"];
+    BOOL moves = [strip isKindOfClass:NSData.class] && strip.length && strip.length <= TGMaxStripBytes
+        && [hooks isKindOfClass:NSArray.class] && hooks.count > 1 && hooks.count <= TGMaxFrames
+        && [seconds isKindOfClass:NSNumber.class] && seconds.doubleValue >= 0.02 && seconds.doubleValue <= 60;
+    if (moves) for (id h in hooks) moves &= [h isKindOfClass:NSNumber.class] && isfinite([h doubleValue]);
+    if (moves) [good addEntriesFromDictionary:@{@"strip": strip, @"hooks": hooks, @"seconds": seconds}];
+    return good;
+}
+
+NSUInteger TGCountMoving(NSArray<NSDictionary *> *lamps) {
+    NSUInteger n = 0;
+    for (NSDictionary *lamp in lamps) n += lamp[@"strip"] != nil;
+    return n;
 }
 
 NSArray<NSDictionary *> *TGLamps(void) {
@@ -63,27 +79,65 @@ TGPendantInfo TGLampInfo(NSDictionary *lamp) {
     return (TGPendantInfo){kRing + height, kRing + height / 2};
 }
 
-UIImage *TGLampImage(NSDictionary *lamp, NSString *color, BOOL lit) {
-    UIImage *image = picture(lamp);
-    CGSize size = fitted(image);
+// One frame, on its ring.
+static void drawLamp(UIImage *image, CGSize size, CGFloat hook, NSString *color) {
     CGFloat mid = TGPendantSize.width / 2;
-    CGFloat hook = MIN(MAX([lamp[@"hook"] doubleValue], 0), size.height);
+    UIBezierPath *ring = [UIBezierPath bezierPathWithArcCenter:CGPointMake(mid, 4) radius:3 startAngle:0 endAngle:2 * M_PI clockwise:YES];
+    // Reaches down to where the picture really starts, for shapes with a dip in the middle.
+    [ring moveToPoint:CGPointMake(mid, 7)];
+    [ring addLineToPoint:CGPointMake(mid, kRing + MIN(MAX(hook, 0), size.height) + 1)];
+    ring.lineWidth = 2;
+    [TGPaint(color) setStroke];
+    [ring stroke];
+    [image drawInRect:CGRectMake(mid - size.width / 2, kRing, size.width, size.height)];
+}
+
+static UIImage *drawFrames(NSUInteger frames, BOOL lit, void (^draw)(NSUInteger frame)) {
+    CGSize all = CGSizeMake(TGPendantSize.width, TGPendantSize.height * frames);
     UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat new];
     format.scale = 3;
     format.opaque = NO;
-    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:TGPendantSize format:format];
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:all format:format];
     return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
-        UIBezierPath *ring = [UIBezierPath bezierPathWithArcCenter:CGPointMake(mid, 4) radius:3 startAngle:0 endAngle:2 * M_PI clockwise:YES];
-        // Reaches down to where the picture really starts, for shapes with a dip in the middle.
-        [ring moveToPoint:CGPointMake(mid, 7)];
-        [ring addLineToPoint:CGPointMake(mid, kRing + hook + 1)];
-        ring.lineWidth = 2;
-        [TGPaint(color) setStroke];
-        [ring stroke];
-        [image drawInRect:CGRectMake(mid - size.width / 2, kRing, size.width, size.height)];
+        for (NSUInteger i = 0; i < frames; i++) {
+            CGContextSaveGState(context.CGContext);
+            CGContextTranslateCTM(context.CGContext, 0, i * TGPendantSize.height);
+            draw(i);
+            CGContextRestoreGState(context.CGContext);
+        }
         if (!lit) {
             [[UIColor colorWithRed:0.03 green:0.02 blue:0.08 alpha:0.45] setFill];
-            UIRectFillUsingBlendMode((CGRect){CGPointZero, TGPendantSize}, kCGBlendModeSourceAtop);
+            UIRectFillUsingBlendMode((CGRect){CGPointZero, all}, kCGBlendModeSourceAtop);
         }
     }];
+}
+
+UIImage *TGLampImage(NSDictionary *lamp, NSString *color, BOOL lit) {
+    UIImage *image = picture(lamp);
+    return drawFrames(1, lit, ^(NSUInteger i) { drawLamp(image, fitted(image), [lamp[@"hook"] doubleValue], color); });
+}
+
+TGPendantArt *TGLampArt(NSDictionary *lamp, NSString *color, BOOL lit) {
+    TGPendantArt *art = [TGPendantArt new];
+    NSArray<NSNumber *> *hooks = lamp[@"hooks"];
+    // Unpacked once here, or it would be again for every frame.
+    UIImage *unpacked = hooks.count > 1 ? [[UIImage imageWithData:lamp[@"strip"]] imageByPreparingForDisplay] : nil;
+    CGImageRef strip = CGImageRetain(unpacked.CGImage);
+    CGFloat w = strip ? CGImageGetWidth(strip) : 0, h = strip ? CGImageGetHeight(strip) / hooks.count : 0;
+    if (h < 1) {
+        CGImageRelease(strip);
+        art.image = TGLampImage(lamp, color, lit);
+        art.frames = 1;
+        return art;
+    }
+    CGSize size = fitted(picture(lamp));
+    art.frames = hooks.count;
+    art.seconds = [lamp[@"seconds"] doubleValue];
+    art.image = drawFrames(hooks.count, lit, ^(NSUInteger i) {
+        CGImageRef part = CGImageCreateWithImageInRect(strip, CGRectMake(0, i * h, w, h));
+        if (part) drawLamp([UIImage imageWithCGImage:part], size, hooks[i].doubleValue, color);
+        CGImageRelease(part);
+    });
+    CGImageRelease(strip);
+    return art;
 }

@@ -1,5 +1,6 @@
 #import "TGHeaderView.h"
 #import "TGPickerCell.h"
+#import "../src/TGCordLayer.h"
 #import "../src/TGPendant.h"
 #import "../src/TGPrefs.h"
 #import "../src/TGSound.h"
@@ -23,9 +24,9 @@ static UILabel *makeLabel(NSString *text, UIFont *font, UIColor *color) {
     UIImageView *_logo;
     UILabel *_title, *_subtitle, *_version;
     UIControl *_lamp; // hangs from the top edge and turns around that point
-    CAShapeLayer *_chain;
+    TGCordLayer *_chain;
     CALayer *_glow;
-    UIImageView *_pendant;
+    UIView *_pendant;
     BOOL _lit;
 }
 
@@ -72,16 +73,12 @@ static UILabel *makeLabel(NSString *text, UIFont *font, UIColor *color) {
     _lamp.isAccessibilityElement = YES;
     _lamp.accessibilityLabel = @"Preview lamp";
     _lamp.accessibilityTraits = UIAccessibilityTraitButton;
-    _chain = [CAShapeLayer layer];
-    _chain.lineCap = kCALineCapRound;
-    UIBezierPath *line = [UIBezierPath bezierPath];
-    [line moveToPoint:CGPointMake(55, -30)];
-    [line addLineToPoint:CGPointMake(55, 72)];
-    _chain.path = line.CGPath;
+    _chain = [TGCordLayer layer];
     _glow = TGGlowLayer(240);
     [_lamp.layer addSublayer:_glow];
     [_lamp.layer addSublayer:_chain];
-    _pendant = [[UIImageView alloc] initWithFrame:CGRectMake(55 - 36, 72, 72, 108)];
+    _pendant = [[UIView alloc] initWithFrame:CGRectMake(55 - 36, 72, 72, 108)];
+    _pendant.userInteractionEnabled = NO;
     [_lamp addSubview:_pendant];
     [_card addSubview:_lamp];
 
@@ -108,11 +105,10 @@ static UILabel *makeLabel(NSString *text, UIFont *font, UIColor *color) {
 
 - (void)refresh {
     NSString *design = TGStoredString(@"design", @"bulb"), *color = TGStoredString(@"color", @"brass");
-    _pendant.image = TGPendantImage(design, color, _lit);
-    BOOL chain = ![TGStoredString(@"style", @"chain") isEqual:@"cord"];
-    _chain.lineWidth = chain ? 4.4 : 2.6;
-    _chain.lineDashPattern = chain ? @[@0.01, @6] : nil;
-    _chain.strokeColor = TGCordPaint(TGStoredString(@"cordColor", @"auto"), color, chain).CGColor;
+    [TGPendantArtFor(design, color, _lit) showOn:_pendant.layer moving:YES];
+    [_chain useStyle:TGStoredString(@"style", @"chain") cordColor:TGStoredString(@"cordColor", @"auto") lampColor:color];
+    [_chain drawFrom:CGPointMake(55, -30) to:CGPointMake(55, 72)];
+    [_chain setLit:_lit];
     _glow.position = CGPointMake(55, 72 + TGPendantInfoFor(design).lightY * 1.2);
     _glow.opacity = _lit ? 1 : 0;
 }

@@ -1,5 +1,6 @@
-### Fixed
-- With the Notification Center switch off, the lamp no longer pops up once Notification Center is fully open.
+### New
+- **Moving lamps:** make a lamp from a GIF and it keeps moving while it hangs. Long GIFs loop their first 3 seconds, and you can have 5 moving lamps.
+- **Four new cords:** rope, fairy lights, vines and a gold chain, next to the ball chain and plain cord. Fairy lights shine while the lamp is on.
 
 ### New in 1.5
 - **Any color:** pick any color for the lamp, and a separate one for the cord or chain. Auto keeps the cord the way it was.
@@ -15,4 +16,4 @@
 - **Rootless** jailbreak: `rootless.deb`
 - **roothide** jailbreak: `roothide.deb`
 
-Both are for iOS 15 to 26, on older and newer iPhones. This is a beta: not every iOS version has been tried on a real iPhone. If something goes wrong, enter your jailbreak's safe mode and remove Tuggle.
+Both are for iOS 15 to 26, on older and newer iPhones. Not every iOS version has been tried on a real iPhone. If something goes wrong, enter your jailbreak's safe mode and remove Tuggle.

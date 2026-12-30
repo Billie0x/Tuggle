@@ -51,11 +51,11 @@ SETTINGS = {"title": "Tuggle", "items": [
     {"cell": "PSStaticTextCell", "cellClass": "TGDesignCell", "height": 214},
     group("Lamp Color"),
     {"cell": "PSStaticTextCell", "cellClass": "TGColorCell", "height": 60},
-    group("Cord", "Auto matches a ball chain to the lamp and keeps a plain cord white. "
-                  "Tap the rainbow circle to pick any color."),
-    choice("style", "Style", [("chain", "Ball Chain"), ("cord", "Cord")], "chain", "PSSegmentCell"),
+    group("Cord", "Auto gives each cord its own look: a ball chain matches the lamp, vines are green and fairy "
+                  "lights have many colors. Fairy lights shine while the lamp is on. Tap the rainbow circle to pick any color."),
+    {"cell": "PSStaticTextCell", "cellClass": "TGCordStyleCell", "height": 132},
     {"cell": "PSStaticTextCell", "cellClass": "TGCordColorCell", "height": 60},
-    group(footer="Make lamps from your own pictures, and save or share whole setups."),
+    group(footer="Make lamps from your own pictures and GIFs, and save or share whole setups."),
     {"cell": "PSLinkCell", "id": "myLamps", "label": "My Lamps", "detail": "TGLampsController"},
     {"cell": "PSLinkCell", "id": "presets", "label": "Presets & Backup", "detail": "TGPresetsController"},
     group("Pulls", "Short: let go after the first click. Long: keep pulling until the second click. "

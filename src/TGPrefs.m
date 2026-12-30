@@ -30,7 +30,7 @@ static NSString *text(NSString *key, NSString *fallback) {
     // Up to 1.1 there was only a left or right side.
     double side = [text(@"side", @"right") isEqual:@"left"] ? 0 : TG_DEFAULT_POSITION;
     p.position = MIN(MAX([readPref(@"position", NSNumber.class, @(side)) doubleValue], 0), 1);
-    p.chain = ![text(@"style", @"chain") isEqual:@"cord"];
+    p.style = text(@"style", @"chain");
     p.design = text(@"design", @"bulb");
     p.color = text(@"color", @"brass");
     p.cordColor = text(@"cordColor", @"auto");

@@ -35,6 +35,7 @@ static dispatch_time_t after(NSTimeInterval seconds) {
 - (instancetype)initWithFrame:(CGRect)frame {
     if (!(self = [super initWithFrame:frame])) return nil;
     self.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    self.still = YES; // until it is awake
 
     _labelBox = [[UIVisualEffectView alloc] initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterialDark]];
     _labelBox.clipsToBounds = YES;
@@ -124,6 +125,7 @@ static dispatch_time_t after(NSTimeInterval seconds) {
 - (void)setAwake:(BOOL)awake {
     if (awake == _awake) return;
     _awake = awake;
+    self.still = !awake;
     [_watch invalidate];
     _watch = nil;
     if (!awake) return;

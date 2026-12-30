@@ -40,7 +40,7 @@
 - (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section {
     if (section == 1) return @"Tap a lamp to hang it up. Lamp Color sets the color of its ring.";
     if (_lamps.count >= TGMaxLamps) return [NSString stringWithFormat:@"You have %lu lamps, which is the most Tuggle can hold. Delete one to add another.", (unsigned long)TGMaxLamps];
-    return @"Use any picture. PNGs with a clear background look best, and a plain background can be removed in the next step.";
+    return [NSString stringWithFormat:@"Use any picture. GIFs keep moving while they hang, and you can have %lu of those. A clear background looks best, and a plain one can be removed in the next step.", (unsigned long)TGMaxMoving];
 }
 
 - (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)path {
@@ -58,7 +58,7 @@
         [self action:@"Export" symbol:@"square.and.arrow.up" handler:^{ [me share:TGExportLamp(lamp)]; }],
         remove,
     ]];
-    return [self itemCell:lamp[@"name"] detail:used ? @"In use" : nil marked:used
+    return [self itemCell:lamp[@"name"] detail:used && lamp[@"strip"] ? @"In use, moving" : used ? @"In use" : lamp[@"strip"] ? @"Moving" : nil marked:used
                   picture:TGLampImage(lamp, TGStoredString(@"color", @"brass"), YES) menu:menu];
 }
 
@@ -122,6 +122,7 @@
     // Runs outside of Settings and only hands over what is picked, so it needs no permission.
     PHPickerConfiguration *config = [PHPickerConfiguration new];
     config.filter = PHPickerFilter.imagesFilter;
+    config.preferredAssetRepresentationMode = PHPickerConfigurationAssetRepresentationModeCurrent; // a converted GIF would stand still
     PHPickerViewController *picker = [[PHPickerViewController alloc] initWithConfiguration:config];
     picker.delegate = self;
     [self presentViewController:picker animated:YES completion:nil];
@@ -131,7 +132,8 @@
     NSItemProvider *item = results.firstObject.itemProvider;
     [picker dismissViewControllerAnimated:YES completion:^{
         if (!item) return; // cancelled
-        [item loadDataRepresentationForTypeIdentifier:UTTypeImage.identifier completionHandler:^(NSData *data, NSError *error) {
+        NSString *gif = UTTypeGIF.identifier;
+        [item loadDataRepresentationForTypeIdentifier:[item hasItemConformingToTypeIdentifier:gif] ? gif : UTTypeImage.identifier completionHandler:^(NSData *data, NSError *error) {
             dispatch_async(dispatch_get_main_queue(), ^{ [self edit:data]; });
         }];
     }];
@@ -150,12 +152,23 @@
 }
 
 - (void)edit:(NSData *)data {
-    UIImage *picture = TGLoadPicture(data, 600);
-    if (!picture) {
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        double seconds = 0;
+        NSArray *frames = TGLoadFrames(data, &seconds);
+        dispatch_async(dispatch_get_main_queue(), ^{ [self editFrames:frames seconds:seconds]; });
+    });
+}
+
+- (void)editFrames:(NSArray<UIImage *> *)frames seconds:(double)seconds {
+    if (!frames) {
         [self tell:@"Couldn't open that picture" message:@"Try another one, or save it as a PNG or JPEG first."];
         return;
     }
-    TGLampEditor *editor = [[TGLampEditor alloc] initWithPicture:picture done:^(NSDictionary *lamp) {
+    if (frames.count > 1 && TGCountMoving(TGLamps()) >= TGMaxMoving) {
+        [self tell:@"No room for another moving lamp" message:[NSString stringWithFormat:@"You have %lu, which is the most Tuggle can hold. Delete one to add another.", (unsigned long)TGMaxMoving]];
+        return;
+    }
+    TGLampEditor *editor = [[TGLampEditor alloc] initWithFrames:frames seconds:seconds done:^(NSDictionary *lamp) {
         NSArray *lamps = TGLamps();
         if (lamps.count >= TGMaxLamps) return;
         TGStoreLamps([lamps arrayByAddingObject:lamp]);

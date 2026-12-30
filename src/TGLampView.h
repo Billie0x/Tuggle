@@ -14,6 +14,7 @@
 - (void)hang;                                 // at rest, where the settings say
 - (void)moveToX:(CGFloat)x length:(CGFloat)length; // swings along; also updates the prefs object
 - (void)setLit:(BOOL)lit;
+@property (nonatomic) BOOL still;             // stops a moving lamp on its first frame, such as while the screen is off
 - (void)nudge:(CGFloat)velocity;
 - (void)start;
 - (void)pause;                                // stops all drawing until something moves the lamp
