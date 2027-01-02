@@ -42,17 +42,24 @@ static void *load(NSString *framework) {
 
 #pragma mark - Flashlight
 
+// Some iPads have none. Asking for the flashlight there crashes SpringBoard, so this comes first.
+static BOOL hasFlashlight(void) {
+    load(@"AVFCapture");
+    return getBool(NSClassFromString(@"AVFlashlight"), @"hasFlashlight") != TGStateOff;
+}
+
 static id avFlashlight(void) {
+    if (!hasFlashlight()) return nil;
     static id light;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
-        load(@"AVFCapture");
         light = [NSClassFromString(@"AVFlashlight") new];
     });
     return light;
 }
 
 static id systemFlashlight(void) {
+    if (!hasFlashlight()) return nil;
     id c = shared(@"SBUIFlashlightController", @"sharedInstance");
     BOOL usable = can(c, @"level") && can(c, @"turnFlashlightOnForReason:") && can(c, @"turnFlashlightOffForReason:");
     return usable ? c : nil;

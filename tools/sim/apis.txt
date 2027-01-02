@@ -64,3 +64,4 @@ want SpringBoard airplaneModeController
 list SBLockScreenManager lockUI
 list SBBacklightController turnOn
 list SBCoverSheetPresentationManager setCoverSheetPresented
+want AVFlashlight +hasFlashlight
