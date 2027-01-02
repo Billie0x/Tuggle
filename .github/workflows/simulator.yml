@@ -1,0 +1,26 @@
+# Tries the tweak in the SpringBoard of simulated iPhones with iOS 27 when the sim-test branch is pushed.
+# The reports and pictures go to the sim-results branch.
+name: Simulator
+
+on:
+  push:
+    branches: [sim-test]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: OUT="$RUNNER_TEMP/sim" IOS=27 bash tools/sim/run.sh
+      - name: Keep the pictures
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/sim" && rm -rf build
+          git init -q -b sim-results && git add -A
+          git -c user.name=Tuggle -c user.email=actions@users.noreply.github.com commit -q -m "Results of $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" sim-results

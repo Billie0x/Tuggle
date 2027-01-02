@@ -1,0 +1,60 @@
+load DoNotDisturb
+load LowPowerMode
+load CoreBrightness
+load BluetoothManager
+load AVFCapture
+load MediaRemote
+need CSCoverSheetViewController viewWillAppear:
+need CSCoverSheetViewController viewDidAppear:
+need CSCoverSheetViewController viewDidDisappear:
+need CSCoverSheetViewController viewWillLayoutSubviews
+need CSCoverSheetViewController isPasscodeLockVisible
+want CSCoverSheetViewController setPasscodeLockVisible:animated:completion:
+want CSCoverSheetViewController setPasscodeLockVisible:animated:forceBiometricPresentation:completion:
+need SBLockScreenManager +sharedInstance
+need SBLockScreenManager isUILocked
+want SBUIFlashlightController +sharedInstance
+want SBUIFlashlightController level
+want SBUIFlashlightController turnFlashlightOnForReason:
+want SBUIFlashlightController turnFlashlightOffForReason:
+want AVFlashlight flashlightLevel
+want AVFlashlight setFlashlightLevel:withError:
+want DNDStateService +serviceForClientIdentifier:
+want DNDStateService queryCurrentStateWithError:
+want DNDModeAssertionService +serviceForClientIdentifier:
+want DNDModeAssertionService invalidateAllActiveModeAssertionsWithError:
+want DNDModeAssertionService takeModeAssertionWithDetails:error:
+want DNDModeAssertionDetails +userRequestedAssertionDetailsWithIdentifier:modeIdentifier:lifetime:
+want _PMLowPowerMode +sharedInstance
+want _PMLowPowerMode setPowerMode:fromSource:
+want SpringBoard ringerControl
+want SBMainWorkspace +sharedInstance
+want SBMainWorkspace ringerControl
+want SBRingerControl isRingerMuted
+want SBRingerControl setRingerMuted:
+want SBRingerControl setRingerMuted:withFeedback:reason:clientType:
+want CBBlueLightClient getBlueLightStatus:
+want CBBlueLightClient setEnabled:
+want BluetoothManager +sharedInstance
+want BluetoothManager powered
+want BluetoothManager setPowered:
+want BluetoothManager setEnabled:
+want SBWiFiManager +sharedInstance
+want SBWiFiManager wiFiEnabled
+want SBWiFiManager setWiFiEnabled:
+want SBAirplaneModeController +sharedInstance
+want SBAirplaneModeController isInAirplaneMode
+want SBAirplaneModeController setInAirplaneMode:
+want UIUserInterfaceStyleArbiter +sharedInstance
+want UIUserInterfaceStyleArbiter currentStyle
+want UIUserInterfaceStyleArbiter toggleCurrentStyle
+want SBOrientationLockManager +sharedInstance
+want SBOrientationLockManager isUserLocked
+want SBOrientationLockManager lock
+want SBOrientationLockManager unlock
+want SpringBoard takeScreenshot
+want SpringBoard screenshotManager
+want SpringBoard _simulateLockButtonPress
+want SBSRelaunchAction +actionWithReason:options:targetURL:
+want FBSSystemService +sharedService
+want FBSSystemService sendActions:withResult:
