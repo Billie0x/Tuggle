@@ -1,5 +1,5 @@
-# Tries the tweak in the SpringBoard of simulated iPhones with iOS 27 when the sim-test branch is pushed.
-# The reports and pictures go to the sim-results branch.
+# Tries the tweak in the SpringBoard of simulated iPhones with iOS 27 and 26 when the sim-test branch is pushed.
+# The reports and pictures go to the sim-results branches.
 name: Simulator
 
 on:
@@ -12,15 +12,21 @@ permissions:
 
 jobs:
   test:
-    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {ios: 27, os: xcode-27, results: sim-results}
+          - {ios: 26, os: macos-26, results: sim-results-26}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-      - run: OUT="$RUNNER_TEMP/sim" IOS=27 bash tools/sim/run.sh
+      - run: OUT="$RUNNER_TEMP/sim" IOS=${{ matrix.ios }} bash tools/sim/run.sh
       - name: Keep the pictures
         if: always()
         run: |
           cd "$RUNNER_TEMP/sim" && rm -rf build
-          git init -q -b sim-results && git add -A
+          git init -q -b ${{ matrix.results }} && git add -A
           git -c user.name=Tuggle -c user.email=actions@users.noreply.github.com commit -q -m "Results of $GITHUB_SHA"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" sim-results
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" ${{ matrix.results }}

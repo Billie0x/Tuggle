@@ -11,7 +11,29 @@ static void say(NSString *line) {
     fclose(f);
 }
 
-// Each line: "load <framework>", or "need|want <class> <method>". A + before the method means a class method.
+// Every method of a class whose name has the word in it, or all without a word.
+static void list(NSString *name, NSString *word) {
+    Class cls = NSClassFromString(name);
+    if (!cls) say([name stringByAppendingString:@" (no such class)"]);
+    for (int i = 0; cls && i < 2; i++) {
+        unsigned n = 0;
+        Method *m = class_copyMethodList(i ? cls : object_getClass(cls), &n);
+        for (unsigned j = 0; j < n; j++) {
+            NSString *sel = NSStringFromSelector(method_getName(m[j]));
+            if (!word || [sel localizedCaseInsensitiveContainsString:word]) say([NSString stringWithFormat:@"  %@[%@ %@] %s", i ? @"-" : @"+", name, sel, method_getTypeEncoding(m[j])]);
+        }
+        free(m);
+    }
+}
+
+static void findClasses(NSString *word) {
+    unsigned n = 0;
+    Class *all = objc_copyClassList(&n);
+    for (unsigned i = 0; i < n; i++) if (strcasestr(class_getName(all[i]), word.UTF8String)) say([NSString stringWithFormat:@"  class %s", class_getName(all[i])]);
+    free(all);
+}
+
+// Each line: "load <framework>", "list <class> [word]", "find <word>", or "need|want <class> <method>". A + before the method means a class method.
 static void probe(void) {
     say([@"iOS " stringByAppendingString:NSProcessInfo.processInfo.operatingSystemVersionString]);
     int lost = 0;
@@ -23,7 +45,9 @@ static void probe(void) {
             if (!dlopen(path.UTF8String, RTLD_NOW) &&
                 !dlopen([@(getenv("SIMULATOR_ROOT") ?: "") stringByAppendingString:path].UTF8String, RTLD_NOW)) say([@"NOT HERE  framework " stringByAppendingString:word[1]]);
         }
-        if (word.count != 3) continue;
+        if ([word[0] isEqual:@"list"] && word.count > 1) list(word[1], word.count > 2 ? word[2] : nil);
+        if ([word[0] isEqual:@"find"] && word.count > 1) findClasses(word[1]);
+        if (word.count != 3 || !([word[0] isEqual:@"need"] || [word[0] isEqual:@"want"])) continue;
         BOOL need = [word[0] isEqual:@"need"], onClass = [word[2] hasPrefix:@"+"];
         SEL sel = NSSelectorFromString(onClass ? [word[2] substringFromIndex:1] : word[2]);
         Class cls = NSClassFromString(word[1]);
@@ -35,16 +59,34 @@ static void probe(void) {
     say(lost ? [NSString stringWithFormat:@"RESULT %d missing", lost] : @"RESULT all found");
 }
 
-static void lock(void) {
-    id manager = ((id (*)(id, SEL))objc_msgSend)(NSClassFromString(@"SBLockScreenManager"), NSSelectorFromString(@"sharedInstance"));
-    SEL sel = NSSelectorFromString(@"lockUIFromSource:withOptions:");
-    if ([manager respondsToSelector:sel]) ((void (*)(id, SEL, int, id))objc_msgSend)(manager, sel, 1, nil);
-    else say(@"can't lock the screen here");
+// The side button, pressed once to lock and again to wake.
+static void press(CFNotificationCenterRef c, void *o, CFStringRef n, const void *obj, CFDictionaryRef i) {
+    SEL sel = NSSelectorFromString(@"_simulateLockButtonPress");
+    BOOL can = [UIApplication.sharedApplication respondsToSelector:sel];
+    say(can ? @"side button pressed" : @"no side button here");
+    if (can) ((void (*)(id, SEL))objc_msgSend)(UIApplication.sharedApplication, sel);
+}
+
+// What is on the cover sheet, which is also the Lock Screen.
+static void look(CFNotificationCenterRef c, void *o, CFStringRef n, const void *obj, CFDictionaryRef i) {
+    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+        if (![scene isKindOfClass:UIWindowScene.class]) continue;
+        for (UIWindow *w in ((UIWindowScene *)scene).windows) {
+            NSMutableArray<UIView *> *views = [NSMutableArray arrayWithObject:w];
+            while (views.count) {
+                UIView *v = views.firstObject; [views removeObjectAtIndex:0];
+                if ([NSStringFromClass(v.class) isEqual:@"TGCordView"]) say([NSString stringWithFormat:@"lamp in %@ of %@, hidden %d, window hidden %d", NSStringFromClass(v.superview.class), NSStringFromClass(w.class), v.hidden, w.hidden]);
+                [views addObjectsFromArray:v.subviews];
+            }
+        }
+    }
 }
 
 __attribute__((constructor)) static void start(void) {
     if (![NSBundle.mainBundle.bundleIdentifier isEqual:@"com.apple.springboard"]) return;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ probe(); });
-    CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), NULL,
-        (CFNotificationCallback)lock, CFSTR("com.billie.probe.lock"), NULL, CFNotificationSuspensionBehaviorDeliverImmediately);
+    CFNotificationCenterRef center = CFNotificationCenterGetDarwinNotifyCenter();
+    CFNotificationCenterAddObserver(center, NULL, press, CFSTR("com.billie.probe.lock"), NULL, CFNotificationSuspensionBehaviorDeliverImmediately);
+    CFNotificationCenterAddObserver(center, NULL, press, CFSTR("com.billie.probe.wake"), NULL, CFNotificationSuspensionBehaviorDeliverImmediately);
+    CFNotificationCenterAddObserver(center, NULL, look, CFSTR("com.billie.probe.look"), NULL, CFNotificationSuspensionBehaviorDeliverImmediately);
 }
