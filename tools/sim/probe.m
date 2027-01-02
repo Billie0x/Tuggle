@@ -12,7 +12,7 @@ static void say(NSString *line) {
 }
 
 // Every method of a class whose name has the word in it, or all without a word.
-static void list(NSString *name, NSString *word) {
+static void listMethods(NSString *name, NSString *word) {
     Class cls = NSClassFromString(name);
     if (!cls) say([name stringByAppendingString:@" (no such class)"]);
     for (int i = 0; cls && i < 2; i++) {
@@ -45,7 +45,7 @@ static void probe(void) {
             if (!dlopen(path.UTF8String, RTLD_NOW) &&
                 !dlopen([@(getenv("SIMULATOR_ROOT") ?: "") stringByAppendingString:path].UTF8String, RTLD_NOW)) say([@"NOT HERE  framework " stringByAppendingString:word[1]]);
         }
-        if ([word[0] isEqual:@"list"] && word.count > 1) list(word[1], word.count > 2 ? word[2] : nil);
+        if ([word[0] isEqual:@"list"] && word.count > 1) listMethods(word[1], word.count > 2 ? word[2] : nil);
         if ([word[0] isEqual:@"find"] && word.count > 1) findClasses(word[1]);
         if (word.count != 3 || !([word[0] isEqual:@"need"] || [word[0] isEqual:@"want"])) continue;
         BOOL need = [word[0] isEqual:@"need"], onClass = [word[2] hasPrefix:@"+"];
