@@ -12,7 +12,10 @@ xcrun -sdk iphonesimulator clang -target "$(uname -m)-apple-ios15.0-simulator" -
   $FLAGS -framework Foundation -framework UIKit -framework QuartzCore -framework CoreGraphics \
   -o "$OUT/build/tweak.dylib" "$OUT/build/Tweak.$EXT" tools/sim/probe.m $SOURCES > "$OUT/compile.txt" 2>&1 || { cat "$OUT/compile.txt"; exit 1; }
 xcrun -sdk iphonesimulator clang -target "$(uname -m)-apple-ios15.0-simulator" -dynamiclib -o "$OUT/build/loader.dylib" tools/sim/loader.c || exit 1
-codesign -f -s - "$OUT/build/tweak.dylib" "$OUT/build/loader.dylib"
+# The same checks without the tweak, to tell its crashes from the simulator's.
+xcrun -sdk iphonesimulator clang -target "$(uname -m)-apple-ios15.0-simulator" -dynamiclib -fobjc-arc -framework Foundation -framework UIKit \
+  -o "$OUT/build/control.dylib" tools/sim/probe.m || exit 1
+codesign -f -s - "$OUT"/build/{tweak,loader,control}.dylib
 # Stops a command that hangs: limit <seconds> <command>
 limit() { perl -e 'alarm shift; exec @ARGV or exit 127' "$@" || echo "$(date +%T) failed or too slow: ${*:2}"; }
 
@@ -23,7 +26,8 @@ for k, v in json.load(sys.stdin)["devices"].items():
     phones = [d for d in v if d["name"].startswith("iPhone") and "Duo" not in d["name"]]
     if version and version[0] == sys.argv[1] and phones:
         best = next((d for d in phones if d["name"].endswith("Pro")), phones[0])
-        print(".".join(version), best["udid"])' "$IOS")
+        print(".".join(version), best["udid"])' "$IOS" | sort -V)
+[ -z "${LATEST:-}" ] || phones=$(tail -1 <<< "$phones")
 [ -n "$phones" ] || { echo "no iPhone with iOS $IOS here"; xcrun simctl list runtimes; exit 1; }
 
 status=0
@@ -32,7 +36,7 @@ while read -r version phone <&3; do
   sim() { limit 200 xcrun simctl spawn "$phone" "$@"; }
   shot() { limit 60 xcrun simctl io "$phone" screenshot "$D/$1.png" > /dev/null 2>&1; }
   limit 120 xcrun simctl boot "$phone"; limit 400 xcrun simctl bootstatus "$phone" > /dev/null; echo "$(date +%T) started"
-  since=$(date +%s)
+  touch "$OUT/build/since"
   sim launchctl setenv PROBE_OUT "$D/report.txt"
   sim launchctl setenv PROBE_LIST "$PWD/tools/sim/apis.txt"
   sim launchctl setenv PROBE_TWEAK "$OUT/build/tweak.dylib"
@@ -59,9 +63,23 @@ while read -r version phone <&3; do
   ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -5 | sed "s/^/report: /" >> "$D/report.txt"
   cat "$D/report.txt"
   grep -q "RESULT all found" "$D/report.txt" || status=1
-  for crash in $(find ~/Library/Logs/DiagnosticReports -name 'SpringBoard*' -newermt "@$since" 2>/dev/null); do
-    echo "SpringBoard crashed: $crash"; cp "$crash" "$D/"; status=1
-  done
+  crashes() { # $1: the report to add them to
+    local crash found=1
+    while read -r crash; do
+      [ -n "$crash" ] || continue
+      { echo "SpringBoard crashed: $(basename "$crash")"; python3 tools/sim/crash.py "$crash"; } 2>&1 | tee -a "$1"; cp "$crash" "$D/"; found=0
+    done <<< "$(find ~/Library/Logs/DiagnosticReports -name "SpringBoard*.ips" -newer "$OUT/build/since" 2>/dev/null)"
+    return $found
+  }
+  crashes "$D/report.txt" && status=1
+  if [ -n "${CONTROL:-}" ]; then
+    echo "$(date +%T) the same without the tweak"; : > "$D/control.txt"; touch "$OUT/build/since"
+    sim launchctl setenv PROBE_OUT "$D/control.txt"; sim launchctl setenv PROBE_TWEAK "$OUT/build/control.dylib"
+    sim launchctl stop com.apple.SpringBoard
+    for i in $(seq 90); do grep -q RESULT "$D/control.txt" && break; sleep 2; done
+    for note in $CONTROL; do sim notifyutil -p "$note"; sleep 12; shot "control-${note##*.}"; sleep 25; done
+    sleep 20; crashes "$D/control.txt"
+  fi
   limit 60 xcrun simctl shutdown "$phone"
 done 3<<< "$phones"
 rm -rf "$OUT/build" "$LOGOS"
