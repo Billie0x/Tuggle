@@ -184,8 +184,14 @@ static BOOL setBluetooth(BOOL on) {
     return a || b;
 }
 
-static id wifi(void) { return shared(@"SBWiFiManager", @"sharedInstance"); }
-static id airplane(void) { return shared(@"SBAirplaneModeController", @"sharedInstance"); }
+// From iOS 27, SpringBoard hands these out itself.
+static id wifi(void) {
+    return shared(@"SBWiFiManager", @"sharedInstance") ?: getObj(UIApplication.sharedApplication, @"wifiManager");
+}
+
+static id airplane(void) {
+    return shared(@"SBAirplaneModeController", @"sharedInstance") ?: getObj(UIApplication.sharedApplication, @"airplaneModeController");
+}
 
 #pragma mark - Dark Mode and rotation
 

@@ -59,14 +59,8 @@ want SBSRelaunchAction +actionWithReason:options:targetURL:
 want FBSSystemService +sharedService
 want FBSSystemService sendActions:withResult:
 want SBRingerControl _accessibilityIsRingerMuted
-list SBRingerControl
-list SBWiFiManager
-list SBAirplaneModeController
-list SpringBoard wifi
-list SpringBoard airplane
-list SBMainWorkspace wifi
-list SBMainWorkspace airplane
-list NSProcessInfo power
-find LowPower
-find WiFiManager
-find AirplaneMode
+want SpringBoard wifiManager
+want SpringBoard airplaneModeController
+list SBLockScreenManager lockUI
+list SBBacklightController turnOn
+list SBCoverSheetPresentationManager setCoverSheetPresented
