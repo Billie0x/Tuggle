@@ -1,0 +1,112 @@
+08:15:11 SpringBoard started, process 9374, tweak loaded
+iOS Version 26.4.1 (Build 23E254a)
+NOT HERE  framework LowPowerMode
+ok        CSCoverSheetViewController viewWillAppear: v20@0:8B16
+ok        CSCoverSheetViewController viewDidAppear: v20@0:8B16
+ok        CSCoverSheetViewController viewDidDisappear: v20@0:8B16
+ok        CSCoverSheetViewController viewWillLayoutSubviews v16@0:8
+ok        CSCoverSheetViewController isPasscodeLockVisible B16@0:8
+ok        CSCoverSheetViewController setPasscodeLockVisible:animated:completion: v32@0:8B16B20@?24
+not here  CSCoverSheetViewController setPasscodeLockVisible:animated:forceBiometricPresentation:completion: 
+ok        SBLockScreenManager +sharedInstance @16@0:8
+ok        SBLockScreenManager isUILocked B16@0:8
+ok        SBUIFlashlightController +sharedInstance @16@0:8
+ok        SBUIFlashlightController level Q16@0:8
+ok        SBUIFlashlightController turnFlashlightOnForReason: v24@0:8@16
+ok        SBUIFlashlightController turnFlashlightOffForReason: v24@0:8@16
+ok        AVFlashlight flashlightLevel f16@0:8
+ok        AVFlashlight setFlashlightLevel:withError: B28@0:8f16^@20
+ok        DNDStateService +serviceForClientIdentifier: @24@0:8@16
+ok        DNDStateService queryCurrentStateWithError: @24@0:8^@16
+ok        DNDModeAssertionService +serviceForClientIdentifier: @24@0:8@16
+ok        DNDModeAssertionService invalidateAllActiveModeAssertionsWithError: B24@0:8^@16
+ok        DNDModeAssertionService takeModeAssertionWithDetails:error: @32@0:8@16^@24
+ok        DNDModeAssertionDetails +userRequestedAssertionDetailsWithIdentifier:modeIdentifier:lifetime: @40@0:8@16@24@32
+not here  _PMLowPowerMode +sharedInstance (no such class)
+not here  _PMLowPowerMode setPowerMode:fromSource: (no such class)
+ok        SpringBoard ringerControl @16@0:8
+ok        SBMainWorkspace +sharedInstance @16@0:8
+not here  SBMainWorkspace ringerControl 
+not here  SBRingerControl isRingerMuted 
+not here  SBRingerControl setRingerMuted: 
+ok        SBRingerControl setRingerMuted:withFeedback:reason:clientType: v36@0:8B16B20@24I32
+ok        CBBlueLightClient getBlueLightStatus: B24@0:8^{?=BBBi{?={?=ii}{?=ii}}QB}16
+ok        CBBlueLightClient setEnabled: B20@0:8B16
+ok        BluetoothManager +sharedInstance @16@0:8
+ok        BluetoothManager powered B16@0:8
+ok        BluetoothManager setPowered: B20@0:8B16
+ok        BluetoothManager setEnabled: B20@0:8B16
+ok        SBWiFiManager +sharedInstance @16@0:8
+ok        SBWiFiManager wiFiEnabled B16@0:8
+ok        SBWiFiManager setWiFiEnabled: v20@0:8B16
+ok        SBAirplaneModeController +sharedInstance @16@0:8
+ok        SBAirplaneModeController isInAirplaneMode B16@0:8
+ok        SBAirplaneModeController setInAirplaneMode: v20@0:8B16
+ok        UIUserInterfaceStyleArbiter +sharedInstance @16@0:8
+ok        UIUserInterfaceStyleArbiter currentStyle q16@0:8
+ok        UIUserInterfaceStyleArbiter toggleCurrentStyle v16@0:8
+ok        SBOrientationLockManager +sharedInstance @16@0:8
+ok        SBOrientationLockManager isUserLocked B16@0:8
+ok        SBOrientationLockManager lock v16@0:8
+ok        SBOrientationLockManager unlock v16@0:8
+ok        SpringBoard takeScreenshot v16@0:8
+ok        SpringBoard screenshotManager @16@0:8
+ok        SpringBoard _simulateLockButtonPress v16@0:8
+ok        SBSRelaunchAction +actionWithReason:options:targetURL: @40@0:8@16Q24@32
+ok        FBSSystemService +sharedService @16@0:8
+ok        FBSSystemService sendActions:withResult: v32@0:8@16@?24
+ok        SBRingerControl _accessibilityIsRingerMuted B16@0:8
+not here  SpringBoard wifiManager 
+not here  SpringBoard airplaneModeController 
+  -[SBLockScreenManager shouldLockUIAfterEndingCall] B16@0:8
+  -[SBLockScreenManager lockUIFromSource:withOptions:] v28@0:8i16@20
+  -[SBLockScreenManager lockUIFromSource:withOptions:completion:] v36@0:8i16@20@?28
+  -[SBLockScreenManager _relockUIForButtonlikeSource:] v20@0:8i16
+  -[SBLockScreenManager _lockUI] B16@0:8
+  -[SBLockScreenManager unlockUIFromSource:withOptions:] B28@0:8i16@20
+  -[SBLockScreenManager _relockUIForLostMode] v16@0:8
+  -[SBLockScreenManager _shouldUnlockUIOnKeyDownEvent] B16@0:8
+  -[SBLockScreenManager isWaitingToLockUI] B16@0:8
+  -[SBBacklightController turnOnScreenFullyWithBacklightSource:] v24@0:8q16
+  -[SBBacklightController shouldTurnOnScreenForBacklightSource:] B24@0:8q16
+  -[SBCoverSheetPresentationManager setCoverSheetPresented:animated:withCompletion:] v32@0:8B16B20@?24
+  -[SBCoverSheetPresentationManager setCoverSheetPresented:animated:dismissModalPresentation:withCompletion:] v36@0:8B16B20B24@?28
+  -[SBCoverSheetPresentationManager _setCoverSheetPresented:forcePresented:animated:withCompletion:] v36@0:8B16B20B24@?28
+  -[SBCoverSheetPresentationManager setCoverSheetPresented:animated:options:withCompletion:] v40@0:8B16B20Q24@?32
+  -[SBCoverSheetPresentationManager _setCoverSheetPresented:forcePresented:animated:dismissModalPresentation:options:withCompletion:] v48@0:8B16B20B24B28Q32@?40
+ok        AVFlashlight +hasFlashlight B16@0:8
+RESULT all found
+step com.billie.probe.lock
+after locking: locked 1
+step com.billie.probe.wake
+step com.billie.probe.look
+lamp in CSCoverSheetView of SBCoverSheetWindow, hidden 0, window hidden 0
+1 lamps, locked 1
+step com.billie.probe.actions
+before: flashlight is UNKNOWN
+before: dark is off
+before: dnd is off
+before: lowpower is off
+before: rotation is off
+before: silent is off
+before: wifi is off
+before: bluetooth is UNKNOWN
+before: airplane is off
+before: nightshift is off
+pulled dark: Dark Mode On
+pulled rotation: Rotation Lock On
+pulled silent: Silent Mode On
+pulled wifi: Wi-Fi On
+pulled airplane: Airplane Mode On
+after: flashlight is UNKNOWN
+after: dark is on
+after: rotation is on
+after: silent is on
+after: wifi is off
+after: bluetooth is UNKNOWN
+after: airplane is off
+after: nightshift is off
+after: dnd is off
+after: lowpower is off
+process, last exit: 9374	-15	com.apple.SpringBoard 
+report: Retired
