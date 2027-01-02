@@ -29,27 +29,34 @@ for k, v in json.load(sys.stdin)["devices"].items():
 status=0
 while read -r version phone <&3; do
   D="$OUT/$version"; mkdir -p "$D"; : > "$D/report.txt"; echo "== iOS $version"
-  sim() { limit 60 xcrun simctl spawn "$phone" "$@"; }
-  shot() { limit 30 xcrun simctl io "$phone" screenshot "$D/$1.png" > /dev/null 2>&1; }
+  sim() { limit 200 xcrun simctl spawn "$phone" "$@"; }
+  shot() { limit 60 xcrun simctl io "$phone" screenshot "$D/$1.png" > /dev/null 2>&1; }
   limit 120 xcrun simctl boot "$phone"; limit 400 xcrun simctl bootstatus "$phone" > /dev/null; echo "$(date +%T) started"
   since=$(date +%s)
   sim launchctl setenv PROBE_OUT "$D/report.txt"
   sim launchctl setenv PROBE_LIST "$PWD/tools/sim/apis.txt"
   sim launchctl setenv PROBE_TWEAK "$OUT/build/tweak.dylib"
   sim launchctl setenv DYLD_INSERT_LIBRARIES "$OUT/build/loader.dylib"
-  sim launchctl stop com.apple.SpringBoard; sleep 25
-  sim launchctl unsetenv DYLD_INSERT_LIBRARIES
+  sim launchctl stop com.apple.SpringBoard
+  for i in $(seq 90); do grep -q RESULT "$D/report.txt" && break; sleep 2; done
   shot start; echo "$(date +%T) tweak loaded"
   for note in $NOTES; do
-    sim notifyutil -p "$note"
+    sim notifyutil -p "$note"; echo "$(date +%T) sent $note"
     for i in 1 2 3; do sleep 0.3; shot "${note##*[./]}$i"; done
-    sleep 5
+    case "$note" in com.billie.probe.*) # these answer
+      for i in $(seq 20); do grep -q "step $note" "$D/report.txt" && break; sleep 1; done
+      grep -q "step $note" "$D/report.txt" || echo "$(date +%T) no answer to $note" | tee -a "$D/report.txt";;
+    esac
+    sleep 5; shot "${note##*[./]}4"
   done
   if [ -n "${PUSH:-}" ]; then # a real notification to this app
     echo '{"aps":{"alert":{"title":"Banner","body":"A real notification"}}}' > "$OUT/build/push.json"
-    limit 30 xcrun simctl push "$phone" "$PUSH" "$OUT/build/push.json"
+    limit 200 xcrun simctl push "$phone" "$PUSH" "$OUT/build/push.json"
     for i in 1 2 3 4 5 6; do shot "push$i"; done; sleep 6; shot push7
   fi
+  echo "process, last exit: $(sim launchctl list | grep -i springboard | tr "\n" " ")" >> "$D/report.txt"
+  sleep 20 # crash reports come late
+  ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -5 | sed "s/^/report: /" >> "$D/report.txt"
   cat "$D/report.txt"
   grep -q "RESULT all found" "$D/report.txt" || status=1
   for crash in $(find ~/Library/Logs/DiagnosticReports -name 'SpringBoard*' -newermt "@$since" 2>/dev/null); do

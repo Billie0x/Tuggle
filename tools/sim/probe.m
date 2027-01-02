@@ -129,6 +129,7 @@ static void look(void) {
 static void on(const char *name, void (*step)(void)) {
     int token;
     notify_register_dispatch(name, &token, dispatch_get_main_queue(), ^(int t) {
+        say([NSString stringWithFormat:@"step %s", name]);
         @try { step(); } @catch (NSException *e) { say([NSString stringWithFormat:@"%s failed: %@", name, e]); }
     });
 }

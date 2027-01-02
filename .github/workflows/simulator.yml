@@ -19,11 +19,11 @@ jobs:
           - {ios: 27, os: xcode-27, results: sim-results}
           - {ios: 26, os: macos-26, results: sim-results-26}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - run: OUT="$RUNNER_TEMP/sim" IOS=${{ matrix.ios }} bash tools/sim/run.sh
-        timeout-minutes: 38
+        timeout-minutes: 50
       - name: Keep the pictures
         if: always()
         run: |
